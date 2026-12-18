@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a192f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>أكاديمية HSAQ Champions للسباحة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#071120;--card:#0f2942;--line:#1e4466;--gold:#fbbf24;--sky:#7dd3fc;--ok:#34d399;--bad:#fb7185;--tx:#f8fafc}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top,0) 0 90px}
+main{max-width:520px;margin:auto;padding:14px;display:grid;gap:12px}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0a192f;border-bottom:1px solid var(--line)}
+.hd h1{margin:0;font-size:16px;color:var(--gold)}.hd small{color:var(--sky);font-size:11px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.c h3{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#0b1d33;border-radius:10px;margin-top:6px;font-size:12px}
+.mut{color:#94a3b8;font-size:11px}
+input,select{width:100%;background:#050c18;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13px;margin-top:6px}
+button{font:inherit;font-weight:800;font-size:12px;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;color:#fff;background:#0369a1;width:100%;margin-top:6px}
+button.g{background:linear-gradient(135deg,#fbbf24,#d97706);color:#0b1220}button.d{background:#7f1d1d}button.s{width:auto;background:#1e293b;color:var(--gold);margin:0}button.w{background:#15803d}button.x{width:auto;margin:0;padding:5px 9px;background:#7f1d1d}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:#0b1d33;border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:17px;margin-top:2px}
+.bar{height:10px;background:#1e293b;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(135deg,#fbbf24,#d97706)}
+.bx{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.bx b{height:28px;border-radius:8px;background:#1e293b;color:#64748b;display:grid;place-items:center;font-size:12px}.bx b.on{background:var(--gold);color:#0b1220}
+.tag{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800}.ok{background:#064e3b;color:var(--ok)}.no{background:#4c0519;color:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0a192f;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;justify-content:center}
+nav button{margin:0;background:none;color:#cbd5e1;flex:1;max-width:130px;padding:9px 4px;font-size:11px}nav button.on{background:#0c4a6e;color:var(--gold)}
+.sc{overflow-x:auto}.sc .row{min-width:430px}
+#toast{position:fixed;top:12px;left:12px;right:12px;z-index:9;background:#0c4a6e;color:#fff;border:1px solid var(--sky);border-radius:12px;padding:12px;font-size:13px;text-align:center;white-space:pre-line}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" hidden></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, arrayUnion, writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDA2ccvxrtOzzBvv10zzmyPdYUeeix1VA0",
+  authDomain: "hsaq-afdbc.firebaseapp.com",
+  projectId: "hsaq-afdbc",
+  storageBucket: "hsaq-afdbc.firebasestorage.app",
+  messagingSenderId: "1039722911381",
+  appId: "1:1039722911381:web:25e79b8dba479c6aea6d9c"
+};
+const SUPER = "caphassan10@yahoo.com";
+
+const fb = initializeApp(firebaseConfig), db = getFirestore(fb), auth = getAuth(fb);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+const nowT = () => new Date().toLocaleTimeString("ar-EG", {hour: "2-digit", minute: "2-digit"});
+const link = c => location.origin + location.pathname + "?c=" + c;
+const ref = c => doc(db, "swimmers", c);
+const rid = () => "R" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+const n = id => Number($(id).value) || 0;
+const sum = a => a.reduce((t, x) => t + (Number(x.amount) || 0), 0);
+const money = v => (Math.round(v * 100) / 100) + " ج.م";
+const byName = (a, b) => a.name.localeCompare(b.name, "ar");
+const S = {mode: "login", sw: null, swimmers: [], priv: {}, coaches: [], groups: [], expenses: [], revenues: [], items: [], archives: [], admins: [], shares: {clubShare: 50, coachShare: 50}, sel: null, tab: "card", atab: "sw", armed: null, isSuper: false};
+let unsubs = [], timer;
+
+const stopAll = () => { unsubs.forEach(u => u()); unsubs = []; };
+const sub = (q, fn) => unsubs.push(onSnapshot(q, fn, err));
+const T = async f => { try { await f(); } catch (e) { err(e); } };
+function msg(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(timer); timer = setTimeout(() => t.hidden = true, 4500); }
+function err(e) {
+  const c = e && e.code || "";
+  if (c.includes("permission")) msg("غير مسموح لك بهذه العملية");
+  else if (c.includes("api-key")) msg("مفتاح Firebase غير صحيح");
+  else if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) msg("الإيميل أو كلمة السر غير صحيحة");
+  else if (c.includes("network") || c.includes("unavailable")) msg("لا يوجد اتصال بالإنترنت");
+  else msg("حدث خطأ: " + (c || e.message || e));
+}
+const rcode = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6)); return "HSAQ-" + [...r].map(x => a[x % a.length]).join(""); };
+
+function watchParent(code) {
+  stopAll();
+  sub(ref(code), s => {
+    if (!s.exists()) { msg("الكود غير صحيح"); A.logout(); return; }
+    S.sw = s.data(); S.mode = "parent"; render();
+  });
+}
+function watchAdmin() {
+  stopAll();
+  sub(collection(db, "swimmers"), q => {
+    S.swimmers = q.docs.map(d => d.data()).sort(byName);
+    if (S.sel) S.sw = S.swimmers.find(x => x.code === S.sel) || null;
+    if (!S.sw) S.sel = null;
+    S.mode = "admin"; render();
+  });
+  sub(collection(db, "swimmers_private"), q => { S.priv = {}; q.docs.forEach(d => S.priv[d.id] = d.data()); render(); });
+  sub(collection(db, "coaches"), q => { S.coaches = q.docs.map(d => d.data()).sort(byName); render(); });
+  sub(collection(db, "groups"), q => { S.groups = q.docs.map(d => d.data()); render(); });
+  sub(collection(db, "expenses"), q => { S.expenses = q.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date)); render(); });
+  if (S.isSuper) {
+    sub(collection(db, "revenues"), q => { S.revenues = q.docs.map(d => ({id: d.id, ...d.data()})); render(); });
+    sub(collection(db, "coachItems"), q => { S.items = q.docs.map(d => ({id: d.id, ...d.data()})); render(); });
+    sub(collection(db, "archives"), q => { S.archives = q.docs.map(d => d.data()).sort((a, b) => b.id - a.id); render(); });
+    sub(collection(db, "admins"), q => { S.admins = q.docs.map(d => d.id); render(); });
+    sub(doc(db, "settings", "shares"), s => { if (s.exists()) S.shares = s.data(); render(); });
+  }
+}
+
+const A = {
+  login: () => T(async () => {
+    const c = $("code").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s/g, "").toUpperCase(); if (!c) return;
+    const s = await getDoc(ref(c)); if (!s.exists()) { msg("الكود غير صحيح"); return; }
+    localStorage.setItem("hsaq_code", c); watchParent(c);
+  }),
+  adminLogin: () => T(async () => { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); }),
+  async logout() {
+    stopAll();
+    try { localStorage.removeItem("hsaq_code"); } catch (e) {}
+    try { await signOut(auth); } catch (e) {}
+    Object.assign(S, {mode: "login", sw: null, sel: null, tab: "card", atab: "sw", isSuper: false, swimmers: [], priv: {}, revenues: [], items: [], archives: [], admins: []});
+    history.replaceState(null, "", location.pathname); render();
+  },
+  go(t) { S.tab = t; render(); },
+  at(t) { S.atab = t; S.sel = null; S.sw = null; render(); },
+  open(c) { S.sel = c; S.sw = S.swimmers.find(x => x.code === c); S.armed = null; render(); },
+  back() { S.sel = null; S.sw = null; render(); },
+  add: () => T(async () => {
+    const name = $("an").value.trim(); if (!name) { msg("اكتب اسم السباح"); return; }
+    const dg = $("aph").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "");
+    if (dg.length < 4) { msg("اكتب رقم هاتف ولي الأمر (4 أرقام على الأقل)"); return; }
+    const rl = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ", r = crypto.getRandomValues(new Uint8Array(2)); return a[r[0] % a.length] + a[r[1] % a.length]; };
+    let code; do { code = dg.slice(-4) + "-" + rl(); } while (S.swimmers.some(x => x.code === code));
+    const amt = n("aa"), ses = n("as") || 8;
+    const s = {code, name, level: "المستوى الأول - تعليمي", schedule: $("asch").value.trim() || "يحدد لاحقاً", coach: $("ac").value, total: ses, used: 0, signed: false, signName: "", signDate: "", attendance: [], receipts: [{id: rid(), month: "اشتراك جديد", amount: amt + " ج.م", date: today()}], excuses: []};
+    const b = writeBatch(db);
+    b.set(ref(code), s);
+    b.set(doc(db, "swimmers_private", code), {phone: $("aph").value.trim(), dob: $("adob").value});
+    b.set(doc(db, "revenues", rid()), {amount: amt, name, code, notes: $("anotes").value.trim(), date: today()});
+    await b.commit(); S.sel = code; S.sw = null; msg("تمت الإضافة. الكود: " + code);
+  }),
+  attend: p => T(async () => {
+    const s = S.sw;
+    if (p) {
+      if (s.used >= s.total) { msg("انتهت حصص الباقة، جدد أولاً"); return; }
+      await updateDoc(ref(s.code), {used: s.used + 1, attendance: [{date: today(), time: nowT(), status: "حضور (حصة " + (s.used + 1) + ")"}, ...s.attendance]});
+    } else await updateDoc(ref(s.code), {attendance: [{date: today(), time: nowT(), status: "غياب (بدون خصم)"}, ...s.attendance]});
+  }),
+  renew: () => T(async () => {
+    const s = S.sw, amt = n("ra"), ses = n("rs") || 8, b = writeBatch(db);
+    b.update(ref(s.code), {used: 0, total: ses, receipts: [{id: rid(), month: "تجديد", amount: amt + " ج.م", date: today()}, ...s.receipts]});
+    b.set(doc(db, "revenues", rid()), {amount: amt, name: s.name, code: s.code, notes: "تجديد باقة", date: today()});
+    await b.commit(); msg("تم التجديد وإضافة الإيراد");
+  }),
+  edit: () => T(async () => {
+    const s = S.sw, u = {}, v1 = $("es").value.trim(), v2 = $("el").value.trim(), v3 = $("ec").value, v4 = $("ep").value.trim();
+    if (v1) u.schedule = v1; if (v2) u.level = v2; if (v3) u.coach = v3;
+    if (Object.keys(u).length) await updateDoc(ref(s.code), u);
+    if (v4) await setDoc(doc(db, "swimmers_private", s.code), {phone: v4}, {merge: true});
+    msg("تم الحفظ");
+  }),
+  markSigned: () => T(async () => { const v = $("sn").value.trim(); if (v.length < 5) { msg("اكتب اسم ولي الأمر رباعياً"); return; } await updateDoc(ref(S.sw.code), {signed: true, signName: v, signDate: today()}); }),
+  del: () => T(async () => {
+    const c = S.sw.code;
+    if (S.armed !== c) { S.armed = c; render(); setTimeout(() => { S.armed = null; render(); }, 5000); return; }
+    S.armed = null; const b = writeBatch(db); b.delete(ref(c)); b.delete(doc(db, "swimmers_private", c)); await b.commit(); S.sel = null; S.sw = null;
+  }),
+  share() {
+    const s = S.sw;
+    window.open("https://wa.me/?text=" + encodeURIComponent("أهلاً بحضرتك 👋\nالكارت الرقمي للسباح " + s.name + " في أكاديمية HSAQ Champions:\n" + link(s.code) + "\nكود العضوية: " + s.code), "_blank");
+  },
+  sign: () => T(async () => { const v = $("pn").value.trim(); if (v.length < 5) { msg("اكتب اسم ولي الأمر رباعياً"); return; } await updateDoc(ref(S.sw.code), {signed: true, signName: v, signDate: today()}); msg("تم توقيع العقد ✅"); S.tab = "card"; render(); }),
+  excuse: () => T(async () => { const r = $("ex").value.trim(); if (!r) { msg("اكتب سبب الاعتذار"); return; } await updateDoc(ref(S.sw.code), {excuses: arrayUnion({date: today(), time: nowT(), reason: r})}); $("ex").value = ""; msg("تم إرسال الاعتذار للإدارة ✅"); }),
+  addExp: () => T(async () => { const t = $("xt").value.trim(), a = n("xa"); if (!t || !a) { msg("اكتب البيان والمبلغ"); return; } const id = rid(); await setDoc(doc(db, "expenses", id), {id, title: t, amount: a, date: $("xd").value || today()}); $("xt").value = ""; $("xa").value = ""; }),
+  delExp: id => T(async () => { if (confirm("حذف هذا المصروف؟")) { const b = writeBatch(db); b.delete(doc(db, "expenses", id)); await b.commit(); } }),
+  closeMonth: () => T(async () => {
+    const m = $("cm").value.trim(); if (!m) { msg("اكتب اسم الشهر"); return; }
+    if (!confirm("سيتم أرشفة الإيرادات والمصروفات وتصفير الخزينة وبنود الكباتن. متأكد؟")) return;
+    const rev = sum(S.revenues), exp = sum(S.expenses), b = writeBatch(db);
+    const id = Date.now(); b.set(doc(db, "archives", String(id)), {id, monthName: m, date: today(), revenue: rev, expenses: exp, net: rev - exp, by: auth.currentUser.email});
+    S.revenues.forEach(x => b.delete(doc(db, "revenues", x.id)));
+    S.expenses.forEach(x => b.delete(doc(db, "expenses", x.id)));
+    S.items.forEach(x => b.delete(doc(db, "coachItems", x.id)));
+    await b.commit(); msg("تم التقفيل الشهري وتصفير الحسابات ✅");
+  }),
+  saveShares: () => T(async () => { const c = n("sc"), k = n("sk"); if (c + k !== 100) { msg("مجموع النسبتين لازم يكون 100"); return; } await setDoc(doc(db, "settings", "shares"), {clubShare: c, coachShare: k}); msg("تم حفظ النسب"); }),
+  addCoach: () => T(async () => { const nm = $("kn").value.trim(); if (!nm) { msg("اكتب اسم الكابتن"); return; } const id = rid(); await setDoc(doc(db, "coaches", id), {id, name: nm, specialty: $("ks").value.trim(), phone: $("kp").value.trim()}); $("kn").value = ""; $("ks").value = ""; $("kp").value = ""; }),
+  delCoach: id => T(async () => { if (confirm("حذف الكابتن؟")) { const b = writeBatch(db); b.delete(doc(db, "coaches", id)); await b.commit(); } }),
+  addGroup: () => T(async () => { const g = $("gn").value.trim(); if (!g) { msg("اكتب اسم المجموعة"); return; } const id = rid(); await setDoc(doc(db, "groups", id), {id, groupName: g, days: $("gd").value.trim(), time: $("gt").value.trim(), coach: $("gc").value}); $("gn").value = ""; $("gd").value = ""; $("gt").value = ""; }),
+  delGroup: id => T(async () => { if (confirm("حذف الموعد؟")) { const b = writeBatch(db); b.delete(doc(db, "groups", id)); await b.commit(); } }),
+  addItem: () => T(async () => { const c = $("ic").value, m = $("im").value.trim(); if (!c || !m) { msg("اختر الكابتن واكتب الشهر"); return; } const id = rid(); await setDoc(doc(db, "coachItems", id), {coachName: c, month: m, advances: n("ia"), deductions: n("id"), notes: $("in").value.trim()}); $("ia").value = ""; $("id").value = ""; $("in").value = ""; msg("تم حفظ البند"); }),
+  clearItems: nm => T(async () => { if (!confirm("تصفير بنود وسلف " + nm + "؟")) return; const b = writeBatch(db); S.items.filter(x => x.coachName === nm).forEach(x => b.delete(doc(db, "coachItems", x.id))); await b.commit(); }),
+  addAdmin: () => T(async () => { const e = $("ae").value.trim().toLowerCase(); if (!e.includes("@")) { msg("اكتب إيميل صحيح"); return; } await setDoc(doc(db, "admins", e), {added: today()}); $("ae").value = ""; msg("تمت الإضافة. أنشئ له حساباً من Firebase > Authentication > Add user"); }),
+  delAdmin: e => T(async () => { if (confirm("إزالة صلاحية " + e + "؟")) { const b = writeBatch(db); b.delete(doc(db, "admins", e)); await b.commit(); } })
+};
+window.A = A;
+
+const inp = (id, ph, t = "text") => `<input id="${id}" type="${t}" placeholder="${ph}">`;
+const opts = (id, arr, ph) => `<select id="${id}"><option value="">${ph}</option>${arr.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select>`;
+const btn = (t, f, c = "") => `<button class="${c}" onclick="${f}">${t}</button>`;
+
+function cardHTML(s) {
+  const pct = Math.min(100, s.used / s.total * 100), ex = s.excuses || [];
+  return `<div class="c"><div class="row" style="margin:0"><span class="tag" style="background:#0c4a6e;color:var(--sky)">${esc(s.code)}</span><span class="tag ${s.signed ? "ok" : "no"}">${s.signed ? "العقد موثق ✅" : "غير موقّع ⚠️"}</span></div>
+  <h2 style="margin:10px 0 2px;font-size:20px">${esc(s.name)}</h2><div style="color:var(--gold);font-size:12px">${esc(s.level)}</div>
+  <div style="margin-top:12px;font-size:12px;display:flex;justify-content:space-between"><span style="color:var(--sky)">رصيد الحصص</span><b style="color:var(--gold)">${s.used} من ${s.total}</b></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="bx">${Array.from({length: s.total}, (_, i) => `<b class="${i < s.used ? "on" : ""}">${i < s.used ? "✓" : i + 1}</b>`).join("")}</div>
+  <div class="row">⏰ ${esc(s.schedule)}</div>${s.coach ? `<div class="row">🎖️ الكابتن: ${esc(s.coach)}</div>` : ""}</div>
+  <div class="c"><h3>📋 سجل الحضور</h3>${s.attendance.length ? s.attendance.map(a => `<div class="row"><b>${esc(a.status)}</b><span class="mut">${esc(a.date)} ${esc(a.time)}</span></div>`).join("") : '<div class="mut">لا يوجد حضور بعد</div>'}
+  ${ex.length ? `<h3 style="margin-top:12px">📅 طلبات الاعتذار</h3>${ex.map(e => `<div class="row"><b>${esc(e.reason)}</b><span class="mut">${esc(e.date)}</span></div>`).join("")}` : ""}</div>`;
+}
+const receiptsHTML = s => `<div class="c"><h3>💳 الإيصالات والاشتراكات</h3>${s.receipts.map(r => `<div class="row"><div><b style="color:var(--gold)">اشتراك ${esc(r.month)}</b><div class="mut">${esc(r.id)} | ${esc(r.date)}</div></div><span class="tag ok">${esc(r.amount)}</span></div>`).join("")}</div>`;
+
+function vSwimmers() {
+  const list = S.swimmers.map(s => `<div class="row" onclick="A.open('${esc(s.code)}')" style="cursor:pointer"><div><b>${esc(s.name)}</b><div class="mut" dir="ltr">${esc(s.code)} · ${s.used}/${s.total}${s.coach ? " · " + esc(s.coach) : ""}</div></div><span class="tag ${s.used < s.total ? "ok" : "no"}">${s.used < s.total ? "نشط" : "منتهي"}</span></div>`).join("") || '<div class="mut">لا يوجد سباحون بعد</div>';
+  return `<div class="c"><h3>🏊 السباحون (${S.swimmers.length})</h3>${list}</div>
+  <div class="c"><h3>➕ تسجيل سباح جديد</h3>${inp("an", "اسم السباح رباعياً")}<div class="g2">${inp("adob", "", "date")}${inp("aph", "هاتف ولي الأمر (مطلوب)", "tel")}</div>${inp("asch", "المواعيد (مثال: السبت والإثنين 4 عصراً)")}${opts("ac", S.coaches.map(c => c.name), "الكابتن المسؤول")}<div class="g2">${inp("as", "عدد الحصص (8)", "number")}${inp("aa", "المبلغ المدفوع (ج.م)", "number")}</div>${inp("anotes", "ملاحظات الدفع")}${btn("حفظ وتفعيل الاشتراك", "A.add()", "g")}</div>`;
+}
+function vDetail(s) {
+  const ph = (S.priv[s.code] || {}).phone;
+  return `<button class="s" style="width:100%" onclick="A.back()">⬅️ رجوع للقائمة</button>${cardHTML(s)}
+  <div class="c"><h3>⚙️ إدارة: ${esc(s.name)}</h3>${ph ? `<div class="mut">📞 ${esc(ph)}</div>` : ""}
+  <div class="g2">${btn("✅ حضور (خصم حصة)", "A.attend(true)", "g")}${btn("🚫 غياب (بدون خصم)", "A.attend(false)")}</div>
+  <h3 style="margin-top:12px">🔄 تجديد الباقة</h3><div class="g2">${inp("rs", "عدد الحصص (8)", "number")}${inp("ra", "المبلغ (ج.م)", "number")}</div>${btn("تجديد وإضافة الإيراد", "A.renew()")}
+  <h3 style="margin-top:12px">✏️ تعديل</h3>${inp("es", "موعد جديد")}${inp("el", "مستوى جديد")}${opts("ec", S.coaches.map(c => c.name), "تغيير الكابتن")}${inp("ep", "هاتف ولي الأمر", "tel")}${btn("حفظ التعديلات", "A.edit()")}
+  ${s.signed ? "" : `<h3 style="margin-top:12px">✍️ توقيع العقد</h3>${inp("sn", "اسم ولي الأمر الموقّع")}${btn("تسجيل التوقيع", "A.markSigned()")}`}
+  ${btn("إرسال رابط الكارت لولي الأمر (واتساب) 📲", "A.share()", "w")}
+  ${btn(S.armed === s.code ? "اضغط مرة أخرى لتأكيد الحذف ⚠️" : "حذف السباح", "A.del()", "d")}</div>${receiptsHTML(s)}`;
+}
+function vFin() {
+  const rev = sum(S.revenues), exp = sum(S.expenses), net = rev - exp, sh = S.shares;
+  const arch = S.archives.map(a => `<div class="row sc2"><div><b style="color:var(--gold)">${esc(a.monthName)}</b><div class="mut">${esc(a.date)}</div></div><div style="text-align:left"><div class="mut">دخل ${money(a.revenue)} · مصروف ${money(a.expenses)}</div><b>صافي ${money(a.net)}</b></div></div>`).join("");
+  return `<div class="g2"><div class="st">إيرادات<b style="color:var(--ok)">${money(rev)}</b></div><div class="st">مصروفات<b style="color:var(--bad)">${money(exp)}</b></div><div class="st">صافي الربح<b>${money(net)}</b></div><div class="st">السباحون<b>${S.swimmers.length}</b></div></div>
+  <div class="c"><h3>📊 توزيع الأرباح</h3><div class="row"><span>النادي (${sh.clubShare}%)</span><b>${money(net * sh.clubShare / 100)}</b></div><div class="row"><span>الكباتن (${sh.coachShare}%)</span><b>${money(net * sh.coachShare / 100)}</b></div>
+  <div class="g2">${inp("sc", "نسبة النادي %", "number")}${inp("sk", "نسبة الكباتن %", "number")}</div>${btn("تعديل النسب (المجموع 100)", "A.saveShares()")}</div>
+  <div class="c"><h3>📉 تسجيل مصروف</h3>${inp("xt", "بيان المصروف")}<div class="g2">${inp("xa", "المبلغ", "number")}${inp("xd", "", "date")}</div>${btn("إضافة مصروف", "A.addExp()", "d")}
+  ${S.expenses.map(x => `<div class="row"><div><b>${esc(x.title)}</b><div class="mut">${esc(x.date)}</div></div><span><b style="color:var(--bad)">${money(x.amount)}</b> <button class="x" onclick="A.delExp('${esc(x.id)}')">حذف</button></span></div>`).join("")}</div>
+  <div class="c"><h3>📅 التقفيل الشهري</h3><div class="mut">يحفظ الشهر في الأرشيف ويصفّر الإيرادات والمصروفات وبنود الكباتن.</div>${inp("cm", "اسم الشهر (مثال: نوفمبر 2026)")}${btn("إجراء التقفيل وتصفير الخزينة", "A.closeMonth()", "g")}</div>
+  ${arch ? `<div class="c"><h3>📂 أرشيف التقفيلات</h3>${arch}</div>` : ""}`;
+}
+function vTeam() {
+  const names = S.coaches.map(c => c.name), sup = S.isSuper;
+  const net = sum(S.revenues) - sum(S.expenses), pool = net * S.shares.coachShare / 100, head = S.coaches.length ? pool / S.coaches.length : 0;
+  const sheet = S.coaches.map(c => {
+    const it = S.items.filter(x => x.coachName === c.name), adv = it.reduce((t, x) => t + (Number(x.advances) || 0), 0), ded = it.reduce((t, x) => t + (Number(x.deductions) || 0), 0);
+    return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b>${esc(c.name)}</b><b style="color:${head - adv - ded >= 0 ? "var(--ok)" : "var(--bad)"}">صافي ${money(head - adv - ded)}</b></div><div class="mut">المستحق ${money(head)} · سلف ${money(adv)} · خصومات ${money(ded)}</div>${it.length ? `<button class="x" style="margin-top:6px" onclick="A.clearItems('${esc(c.name)}')">تصفير البنود</button>` : ""}</div>`;
+  }).join("");
+  return `<div class="c"><h3>🎖️ الكباتن (${S.coaches.length})</h3>${S.coaches.map(c => `<div class="row"><div><b>${esc(c.name)}</b><div class="mut">${esc(c.specialty)} ${c.phone ? "· " + esc(c.phone) : ""}</div></div>${sup ? `<button class="x" onclick="A.delCoach('${esc(c.id)}')">حذف</button>` : ""}</div>`).join("") || '<div class="mut">لا يوجد كباتن بعد</div>'}
+  ${sup ? `${inp("kn", "اسم الكابتن")}<div class="g2">${inp("ks", "التخصص")}${inp("kp", "الهاتف", "tel")}</div>${btn("➕ إضافة كابتن", "A.addCoach()", "g")}` : ""}</div>
+  <div class="c"><h3>⏰ المجموعات والمواعيد</h3>${S.groups.map(g => `<div class="row"><div><b>${esc(g.groupName)}</b><div class="mut">${esc(g.days)} · ${esc(g.time)} · ${esc(g.coach)}</div></div>${sup ? `<button class="x" onclick="A.delGroup('${esc(g.id)}')">حذف</button>` : ""}</div>`).join("") || '<div class="mut">لا توجد مواعيد بعد</div>'}
+  ${sup ? `${inp("gn", "اسم المجموعة")}<div class="g2">${inp("gd", "الأيام")}${inp("gt", "الساعة")}</div>${opts("gc", names, "المدرب")}${btn("➕ إضافة موعد", "A.addGroup()", "g")}` : ""}</div>
+  ${sup ? `<div class="c"><h3>📑 شيت رواتب الكباتن</h3><div class="mut">الحصة لكل كابتن = حصة الكباتن ÷ عدد الكباتن</div>${sheet || '<div class="mut">أضف كباتن أولاً</div>'}
+  <h3 style="margin-top:12px">➕ بند سلفة / خصم</h3>${opts("ic", names, "اختر الكابتن")}${inp("im", "الشهر (مثال: نوفمبر)")}<div class="g2">${inp("ia", "سلفة", "number")}${inp("id", "خصم", "number")}</div>${inp("in", "ملاحظات")}${btn("حفظ البند", "A.addItem()")}</div>` : ""}`;
+}
+function vAdm() {
+  return `<div class="c"><h3>🛡️ الإداريون</h3><div class="mut">المدير العام: ${SUPER}</div>${S.admins.map(e => `<div class="row"><span dir="ltr">${esc(e)}</span><button class="x" onclick="A.delAdmin('${esc(e)}')">إزالة</button></div>`).join("") || '<div class="mut">لا يوجد إداريون إضافيون</div>'}
+  ${inp("ae", "إيميل الإداري الجديد", "email")}${btn("➕ إضافة إداري", "A.addAdmin()", "g")}
+  <div class="mut" style="margin-top:8px">بعد الإضافة: أنشئ له حساباً من Firebase Console ثم Authentication ثم Add user، وأعطه الإيميل وكلمة السر. الإداري العادي يسجل السباحين والحضور والتجديد، ولا يرى الإيرادات والرواتب.</div></div>`;
+}
+
+function render() {
+  const app = $("app");
+  const head = `<div class="hd"><div style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="HSAQ" style="width:44px;height:44px;border-radius:10px;object-fit:cover"><div><h1>HSAQ Champions</h1><small>أكاديمية السباحة</small></div></div>${S.mode !== "login" ? `<button class="s" onclick="A.logout()">خروج</button>` : ""}</div>`;
+  if (S.mode === "login") {
+    app.innerHTML = head + `<main><img src="logo.png" alt="HSAQ Champions Swimming Academy" style="width:200px;max-width:60%;margin:6px auto 0;display:block;border-radius:20px">
+    <div class="c"><h3>🪪 دخول ولي الأمر</h3><div class="mut">اكتب كود العضوية: آخر 4 أرقام من رقم هاتفك + حرفين (مثال: 4821-KM)</div><input id="code" placeholder="0000-XX" dir="ltr" style="text-align:center;letter-spacing:2px"><button class="g" onclick="A.login()">دخول</button></div>
+    <div class="c"><h3>⚙️ دخول الإدارة</h3><input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="كلمة السر" dir="ltr"><button onclick="A.adminLogin()">دخول الإدارة</button></div></main>`;
+    return;
+  }
+  if (S.mode === "admin") {
+    const tabs = [["sw", "🏊 السباحون"], ["team", "🎖️ الفريق"]];
+    if (S.isSuper) tabs.push(["fin", "💰 المالية"], ["adm", "🛡️ الإداريون"]);
+    const body = S.atab === "sw" ? (S.sw ? vDetail(S.sw) : vSwimmers()) : S.atab === "team" ? vTeam() : S.atab === "fin" && S.isSuper ? vFin() : S.atab === "adm" && S.isSuper ? vAdm() : "";
+    const keep = ["an","adob","aph","asch","ac","as","aa","anotes"].map(i => [i, $(i) && $(i).value]);
+    app.innerHTML = head + `<main>${body}</main><nav>${tabs.map(t => `<button class="${S.atab === t[0] ? "on" : ""}" onclick="A.at('${t[0]}')">${t[1]}</button>`).join("")}</nav>`;
+    keep.forEach(([i, v]) => { if (v && $(i)) $(i).value = v; });
+    return;
+  }
+  const s = S.sw; if (!s) return;
+  let body = "";
+  if (S.tab === "card") {
+    body = (s.signed ? "" : `<div class="c" style="border-color:#be123c"><h3 style="color:var(--bad)">⚠️ العقد غير موقّع</h3><div class="mut">وقّع لائحة الحقوق لتفعيل التعويض.</div>${btn("فتح العقد", "A.go('contract')")}</div>`) + cardHTML(s) +
+      `<div class="c"><h3>📅 اعتذار مسبق (قبل 24 ساعة)</h3>${inp("ex", "سبب الاعتذار")}${btn("إرسال للإدارة", "A.excuse()")}</div>`;
+  } else if (S.tab === "contract") {
+    body = `<div class="c"><h3>📜 وثيقة حفظ الحقوق المتبادلة</h3><div class="row" style="display:block;line-height:1.9">✅ ضمان 8 حصص تدريبية شهرياً.<br>✅ تعويض الحصص الملغاة من الأكاديمية (طقس أو صيانة).<br>⚖️ الغياب بدون اعتذار مسبق يُحتسب حصة.<br>⚖️ شرط التعويض: الاعتذار قبل التمرين بـ 24 ساعة.<br>⚖️ الاشتراك مقدم ولا يُسترد بعد بدء الشهر.</div>
+    ${s.signed ? `<div class="row" style="margin-top:10px;background:#064e3b">✅ موقّع بواسطة <b>${esc(s.signName)}</b> بتاريخ ${esc(s.signDate)}</div>` : `${inp("pn", "اسم ولي الأمر رباعياً")}${btn("أقر وأوافق على لائحة الحقوق ✍️", "A.sign()", "g")}`}</div>`;
+  } else body = receiptsHTML(s);
+  const tabs = [["card", "🪪 الكارت"], ["contract", "📜 العقد"], ["receipts", "💳 الإيصالات"]];
+  app.innerHTML = head + `<main>${body}</main><nav>${tabs.map(t => `<button class="${S.tab === t[0] ? "on" : ""}" onclick="A.go('${t[0]}')">${t[1]}</button>`).join("")}</nav>`;
+}
+
+render();
+onAuthStateChanged(auth, async u => {
+  if (u && u.email) {
+    const em = u.email.toLowerCase();
+    if (em === SUPER) { S.isSuper = true; watchAdmin(); return; }
+    try { const d = await getDoc(doc(db, "admins", em)); if (d.exists()) { S.isSuper = false; watchAdmin(); return; } } catch (e) {}
+    msg("هذا الحساب غير مصرح له بالإدارة"); signOut(auth); return;
+  }
+  const c = new URLSearchParams(location.search).get("c") || localStorage.getItem("hsaq_code");
+  if (c) watchParent(c.toUpperCase());
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
