@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية شامبيونز للسباحة | HSAQ Champions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Firebase SDKs for Live Multi-Device Cloud Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('hsaq_theme');
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        const theme = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --navy-dark: #091526;
+      --navy-main: #0d1f35;
+      --navy-card: #132a46;
+      --navy-light: #1b385c;
+      --gold-main: #d4af37;
+      --gold-light: #f0d068;
+      --bronze: #b8864b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #38bdf8;
+      --border: rgba(212, 175, 55, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #132a46 0%, #091526 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 85px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--navy-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--bronze); border-radius: 4px; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-main), var(--bronze));
+      color: #091526;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .btn-navy {
+      background: var(--navy-light);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-navy:hover { border-color: var(--gold-main); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-warning { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-warning:hover { background: var(--warning); color: #091526; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(9, 21, 38, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold-main); }
+    label { display: block; font-size: 0.85rem; color: var(--gold-light); margin-bottom: 5px; font-weight: 600; }
+
+    /* Crest / Logo */
+    .crest-wrapper {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-main);
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.35);
+      overflow: hidden;
+      margin: 0 auto 12px;
+      background: #0d1f35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crest-wrapper img, .crest-wrapper svg { width: 100%; height: 100%; object-fit: cover; }
+    .crest-mini {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-main);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0d1f35;
+    }
+    .crest-mini img, .crest-mini svg { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Login Screen */
+    #login-screen {
+      max-width: 540px;
+      margin: 28px auto;
+      padding: 28px 22px;
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+    }
+    .user-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .user-card {
+      background: rgba(9, 21, 38, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .user-card:hover, .user-card.selected {
+      border-color: var(--gold-main);
+      background: rgba(212, 175, 55, 0.14);
+      transform: translateY(-2px);
+    }
+    .role-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+    .role-manager { background: rgba(212, 175, 55, 0.2); color: var(--gold-light); }
+    .role-admin { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .role-coach { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+    /* Header & Nav */
+    header {
+      background: rgba(9, 21, 38, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title h1 { font-size: 1.12rem; color: var(--gold-light); font-weight: 900; }
+    .brand-title p { font-size: 0.78rem; color: var(--text-muted); }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .sync-pill.cloud-on {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      background: rgba(19, 42, 70, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-tab {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      padding: 8px 14px;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(184, 134, 75, 0.22));
+      color: var(--gold-light);
+      border-color: var(--gold-main);
+    }
+
+    /* Container & Cards */
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px 16px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; width: 4px; height: 100%;
+      background: var(--gold-main);
+    }
+    .stat-label { font-size: 0.84rem; color: var(--text-muted); }
+    .stat-value { font-size: 1.55rem; font-weight: 900; color: var(--gold-light); margin: 4px 0; }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .card {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 11px 10px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    th {
+      background: rgba(9, 21, 38, 0.65);
+      color: var(--gold-light);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-yellow { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-blue { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+    /* Attendance Grid */
+    .att-toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+      background: rgba(9, 21, 38, 0.55);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .att-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .att-card {
+      background: rgba(9, 21, 38, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .att-card.has-today {
+      border-color: var(--success);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.12);
+    }
+    .att-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 20, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--navy-card);
+      border: 1px solid var(--gold-main);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-full { grid-column: 1 / -1; }
+
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--gold-main);
+      color: #091526;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      transition: transform 0.3s ease;
+      z-index: 200;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .user-grid { grid-template-columns: 1fr; }
+    }
+  
+    /* Enhanced visual theme */
+    :root {
+      --surface: rgba(19, 42, 70, 0.82);
+      --surface-strong: rgba(13, 31, 53, 0.96);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.18);
+      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.28);
+      --shadow-gold: 0 0 0 1px rgba(212, 175, 55, 0.16), 0 14px 34px rgba(0, 0, 0, 0.28);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% -10%, rgba(212, 175, 55, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 4%, rgba(56, 189, 248, 0.10), transparent 30%),
+        radial-gradient(circle at top, #132a46 0%, #091526 62%, #07111f 100%);
+      background-attachment: fixed;
+      letter-spacing: 0.01em;
+    }
+
+    header {
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-title h1 { color: var(--gold-light); }
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      .brand-title h1 {
+        background: linear-gradient(135deg, #fff7d6, var(--gold-light) 55%, var(--gold-main));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+    }
+
+    button {
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.01em;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(212, 175, 55, 0.28);
+      outline-offset: 2px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f4d978 0%, var(--gold-main) 45%, #b8864b 100%);
+      box-shadow: 0 10px 24px rgba(212, 175, 55, 0.20);
+    }
+
+    .btn-navy {
+      background: linear-gradient(180deg, rgba(27, 56, 92, 0.95), rgba(19, 42, 70, 0.95));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .card,
+    .stat-card,
+    .att-card,
+    .user-card {
+      backdrop-filter: blur(8px);
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(19, 42, 70, 0.92), rgba(15, 35, 59, 0.88));
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(212, 175, 55, 0.42);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .stat-card {
+      background: linear-gradient(180deg, rgba(19, 42, 70, 0.96), rgba(13, 31, 53, 0.92));
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(212, 175, 55, 0.45);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .stat-card::after {
+      width: 5px;
+      background: linear-gradient(180deg, #f4d978, var(--gold-main), #9e7238);
+    }
+
+    .stat-value { letter-spacing: -0.02em; }
+
+    .card-header { border-bottom-color: rgba(212, 175, 55, 0.14); }
+    .card-title { letter-spacing: 0.01em; }
+
+    .nav-tabs {
+      background: rgba(9, 21, 38, 0.74);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-tab {
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--gold-light);
+    }
+
+    .nav-tab.active { box-shadow: 0 8px 20px rgba(212, 175, 55, 0.12); }
+
+    input,
+    select,
+    textarea {
+      background: rgba(7, 17, 31, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      background: rgba(7, 17, 31, 0.94);
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.10);
+    }
+
+    .table-wrap {
+      border-radius: 14px;
+      background: rgba(7, 17, 31, 0.18);
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(9, 21, 38, 0.96);
+      box-shadow: 0 1px 0 rgba(212, 175, 55, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    tbody tr { transition: background 0.18s ease; }
+    tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.012); }
+    tbody tr:hover td { background: rgba(212, 175, 55, 0.045); }
+
+    .badge {
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      letter-spacing: 0.01em;
+    }
+
+    .user-card { background: linear-gradient(180deg, rgba(9, 21, 38, 0.78), rgba(9, 21, 38, 0.58)); }
+    .user-card:hover,
+    .user-card.selected { box-shadow: 0 10px 26px rgba(212, 175, 55, 0.12); }
+
+    #login-screen {
+      background: linear-gradient(180deg, rgba(19, 42, 70, 0.96), rgba(13, 31, 53, 0.92));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(212, 175, 55, 0.08) inset;
+      backdrop-filter: blur(12px);
+    }
+
+    .crest-wrapper {
+      box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.06), 0 0 30px rgba(212, 175, 55, 0.35);
+    }
+
+    .modal-backdrop.open .modal { animation: modalIn 0.24s ease both; }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #toast {
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+    }
+
+    @media (max-width: 600px) {
+      #login-screen { margin: 16px auto; padding: 22px 16px; }
+      .brand-title h1 { font-size: 1rem; }
+      .stat-value { font-size: 1.35rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+
+    /* Light / dark theme support */
+    html[data-theme="light"] {
+      --navy-dark: #eef3f8;
+      --navy-main: #f5f8fc;
+      --navy-card: #ffffff;
+      --navy-light: #e8eef6;
+      --gold-main: #b8860b;
+      --gold-light: #7a5a08;
+      --bronze: #9a6b2f;
+      --text-main: #102033;
+      --text-muted: #5b6b7f;
+      --success: #0f766e;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --info: #0369a1;
+      --border: rgba(16, 32, 51, 0.12);
+    }
+
+    html[data-theme="light"] body {
+      background:
+        radial-gradient(circle at 12% -10%, rgba(184, 134, 11, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 4%, rgba(3, 105, 161, 0.09), transparent 30%),
+        linear-gradient(180deg, #f7f9fc 0%, #eef3f8 100%);
+      color: var(--text-main);
+    }
+
+    html[data-theme="light"] header {
+      background: rgba(255, 255, 255, 0.90);
+      border-bottom-color: rgba(16, 32, 51, 0.10);
+      box-shadow: 0 8px 26px rgba(16, 32, 51, 0.08);
+    }
+
+    html[data-theme="light"] .brand-title h1 { color: #102033; }
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      html[data-theme="light"] .brand-title h1 {
+        background: linear-gradient(135deg, #102033, #7a5a08 60%, #b8860b);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+    }
+
+    html[data-theme="light"] .btn-navy {
+      background: linear-gradient(180deg, #ffffff, #e9eef6);
+      color: var(--text-main);
+      border-color: rgba(16, 32, 51, 0.14);
+    }
+
+    html[data-theme="light"] .btn-danger {
+      background: rgba(185, 28, 28, 0.08);
+      color: #b91c1c;
+      border-color: rgba(185, 28, 28, 0.24);
+    }
+
+    html[data-theme="light"] .btn-warning {
+      background: rgba(180, 83, 9, 0.08);
+      color: #92400e;
+      border-color: rgba(180, 83, 9, 0.24);
+    }
+
+    html[data-theme="light"] .card {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(16, 32, 51, 0.10);
+      box-shadow: 0 10px 28px rgba(16, 32, 51, 0.08);
+    }
+
+    html[data-theme="light"] .card-header {
+      border-bottom-color: rgba(16, 32, 51, 0.09);
+    }
+
+    html[data-theme="light"] .stat-card {
+      background: linear-gradient(180deg, #ffffff, #f3f6fa);
+      border-color: rgba(16, 32, 51, 0.10);
+      box-shadow: 0 8px 22px rgba(16, 32, 51, 0.07);
+    }
+
+    html[data-theme="light"] .stat-card::after {
+      background: linear-gradient(180deg, #d4af37, #b8860b, #7a5a08);
+    }
+
+    html[data-theme="light"] .nav-tabs {
+      background: rgba(255, 255, 255, 0.82);
+      border-bottom-color: rgba(16, 32, 51, 0.10);
+    }
+
+    html[data-theme="light"] .nav-tab {
+      color: var(--text-muted);
+    }
+
+    html[data-theme="light"] .nav-tab:hover {
+      background: rgba(16, 32, 51, 0.045);
+      color: #7a5a08;
+    }
+
+    html[data-theme="light"] .nav-tab.active {
+      background: rgba(184, 134, 11, 0.13);
+      color: #7a5a08;
+      border-color: rgba(184, 134, 11, 0.35);
+    }
+
+    html[data-theme="light"] input,
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: rgba(16, 32, 51, 0.14);
+      box-shadow: inset 0 1px 0 rgba(16, 32, 51, 0.02);
+    }
+
+    html[data-theme="light"] input:focus,
+    html[data-theme="light"] select:focus,
+    html[data-theme="light"] textarea:focus {
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(184, 134, 11, 0.12);
+    }
+
+    html[data-theme="light"] option {
+      background: #ffffff;
+      color: #102033;
+    }
+
+    html[data-theme="light"] .table-wrap {
+      background: rgba(16, 32, 51, 0.025);
+    }
+
+    html[data-theme="light"] th {
+      background: #eef3f8;
+      color: #7a5a08;
+      box-shadow: 0 1px 0 rgba(16, 32, 51, 0.08);
+    }
+
+    html[data-theme="light"] td {
+      border-bottom-color: rgba(16, 32, 51, 0.08);
+    }
+
+    html[data-theme="light"] tbody tr:nth-child(even) td {
+      background: rgba(16, 32, 51, 0.022);
+    }
+
+    html[data-theme="light"] tbody tr:hover td {
+      background: rgba(184, 134, 11, 0.07);
+    }
+
+    html[data-theme="light"] .badge-green {
+      background: rgba(15, 118, 110, 0.11);
+      color: #0f766e;
+    }
+
+    html[data-theme="light"] .badge-red {
+      background: rgba(185, 28, 28, 0.10);
+      color: #b91c1c;
+    }
+
+    html[data-theme="light"] .badge-yellow {
+      background: rgba(180, 83, 9, 0.11);
+      color: #92400e;
+    }
+
+    html[data-theme="light"] .badge-blue {
+      background: rgba(3, 105, 161, 0.10);
+      color: #0369a1;
+    }
+
+    html[data-theme="light"] .sync-pill {
+      background: rgba(3, 105, 161, 0.10);
+      color: #0369a1;
+      border-color: rgba(3, 105, 161, 0.25);
+    }
+
+    html[data-theme="light"] .sync-pill.cloud-on {
+      background: rgba(15, 118, 110, 0.11);
+      color: #0f766e;
+      border-color: rgba(15, 118, 110, 0.27);
+    }
+
+    html[data-theme="light"] .user-card {
+      background: linear-gradient(180deg, #ffffff, #f3f6fa);
+    }
+
+    html[data-theme="light"] .user-card:hover,
+    html[data-theme="light"] .user-card.selected {
+      background: rgba(184, 134, 11, 0.08);
+      border-color: rgba(184, 134, 11, 0.35);
+      box-shadow: 0 10px 26px rgba(184, 134, 11, 0.12);
+    }
+
+    html[data-theme="light"] #login-screen {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(243, 247, 252, 0.95));
+      box-shadow: 0 24px 70px rgba(16, 32, 51, 0.16), 0 0 0 1px rgba(184, 134, 11, 0.10) inset;
+    }
+
+    html[data-theme="light"] .crest-wrapper,
+    html[data-theme="light"] .crest-mini {
+      background: #ffffff;
+    }
+
+    html[data-theme="light"] .att-toolbar {
+      background: rgba(16, 32, 51, 0.035);
+    }
+
+    html[data-theme="light"] .att-card {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    html[data-theme="light"] .modal-backdrop {
+      background: rgba(16, 32, 51, 0.35);
+    }
+
+    html[data-theme="light"] .modal {
+      background: #ffffff;
+      box-shadow: 0 24px 60px rgba(16, 32, 51, 0.22);
+    }
+
+    html[data-theme="light"] #toast {
+      background: #7a5a08;
+      color: #ffffff;
+    }
+
+    html[data-theme="light"] #theme-toggle {
+      background: #ffffff;
+      color: #102033;
+      border-color: rgba(16, 32, 51, 0.14);
+      box-shadow: 0 10px 24px rgba(16, 32, 51, 0.14);
+    }
+
+    #theme-toggle {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 90;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (max-width: 600px) {
+      #theme-toggle {
+        left: 12px;
+        bottom: 12px;
+        padding: 8px 10px;
+        font-size: 0.78rem;
+      }
+    }
+</style>
+</head>
+<body>
+  <button id="theme-toggle" class="btn-navy btn-sm" type="button" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي والنهاري">☀️ الوضع النهاري</button>
+
+  <!-- Hidden Inline SVG Crest Template -->
+  <template id="svg-crest-template">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f0d068"/>
+          <stop offset="50%" stop-color="#d4af37"/>
+          <stop offset="100%" stop-color="#9e7238"/>
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="100" r="96" fill="#0d1f35" stroke="url(#goldGrad)" stroke-width="6"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="6 3"/>
+      <polygon points="100,22 162,48 162,126 100,176 38,126 38,48" fill="#132a46" stroke="url(#goldGrad)" stroke-width="3.5"/>
+      <text x="100" y="56" text-anchor="middle" fill="#f0d068" font-size="14" font-weight="900" font-family="Cairo, sans-serif">HSAQ</text>
+      <path d="M52,78 Q100,64 148,78" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+      <rect x="26" y="84" width="148" height="30" rx="6" fill="url(#goldGrad)"/>
+      <text x="100" y="105" text-anchor="middle" fill="#091526" font-size="16" font-weight="900" font-family="Cairo, sans-serif">CHAMPIONS</text>
+      <text x="100" y="132" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700" font-family="Cairo, sans-serif">SWIMMING ACADEMY</text>
+      <text x="100" y="156" text-anchor="middle" fill="#f0d068" font-size="16">★ ★ ★</text>
+    </svg>
+  </template>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="crest-wrapper" id="login-crest"></div>
+    <h2 style="color: var(--gold-light); font-weight: 900; font-size: 1.35rem;">أكاديمية شامبيونز للسباحة</h2>
+    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">HSAQ Champions Swimming Academy</p>
+    <div style="margin-top: 8px;">
+      <span class="sync-pill" id="login-sync-status">💾 وضع الحفظ المحلي (جاهز للربط السحابي)</span>
+    </div>
+
+    <div class="user-grid" id="login-users-list"></div>
+
+    <div style="max-width: 280px; margin: 14px auto 0;">
+      <input type="password" id="login-pin" maxlength="10" placeholder="أدخل الرقم السري" style="text-align: center; letter-spacing: 6px; font-size: 1.2rem; font-weight: 800;" onkeydown="if(event.key==='Enter') handleLogin()" />
+      <button class="btn-gold" style="width: 100%; margin-top: 10px; padding: 12px;" onclick="handleLogin()">🔓 تسجيل الدخول</button>
+    </div>
+    <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 14px;">
+      يرجى التواصل مع إدارة الأكاديمية للحصول على الرقم السري الخاص بك.
+    </p>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="hidden">
+    <header>
+      <div class="brand-title">
+        <div class="crest-mini" id="header-crest"></div>
+        <div>
+          <h1>أكاديمية شامبيونز للسباحة | HSAQ</h1>
+          <p id="current-user-info">مرحباً...</p>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span class="sync-pill" id="header-sync-status">💾 حفظ محلي</span>
+        <span class="badge badge-yellow" id="current-month-badge">شهر ديسمبر 2026</span>
+        <button class="btn-danger btn-sm" onclick="logout()">خروج</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" id="nav-tabs">
+      <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 لوحة التحكم</button>
+      <button class="nav-tab" data-tab="swimmers" onclick="switchTab('swimmers')">🏊‍♂️ السباحين والاشتراكات</button>
+      <button class="nav-tab" data-tab="attendance" onclick="switchTab('attendance')">✅ التحضير والأعذار</button>
+      <button class="nav-tab manager-only" data-tab="treasury" onclick="switchTab('treasury')">💰 الخزينة والأرباح</button>
+      <button class="nav-tab manager-only" data-tab="payroll" onclick="switchTab('payroll')">👥 رواتب الكباتن</button>
+      <button class="nav-tab manager-only" data-tab="settings" onclick="switchTab('settings')">⚙️ الإدارة والسحابة والتقفيل</button>
+    </nav>
+
+    <div class="container">
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="section active">
+        <div class="stats-grid" id="dashboard-stats"></div>
+
+        <div class="card manager-only">
+          <div class="card-header">
+            <div class="card-title">💼 عهدة التحصيل النقدي (المبالغ المستلمة في يد كل مسؤول)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المسؤول / المستلم</th>
+                  <th>الصفة</th>
+                  <th>عدد العمليات</th>
+                  <th>إجمالي العهدة المحصلة (الشهر الحالي)</th>
+                </tr>
+              </thead>
+              <tbody id="custody-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📍 إحصائيات الفروع الأربعة</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الفرع</th>
+                  <th>السباحين النشطين</th>
+                  <th>وحدات حضور اليوم</th>
+                  <th class="manager-only">المحصل (الشهر)</th>
+                  <th class="manager-only">المتبقي عند السباحين</th>
+                </tr>
+              </thead>
+              <tbody id="branch-stats-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔔 تنبيهات تجديد الاشتراكات (متبقي حصتين أو أقل)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>السباح</th>
+                  <th>الفرع</th>
+                  <th>المستوى</th>
+                  <th>الحصص المتبقية</th>
+                  <th>تواصل واتساب</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SWIMMERS -->
+      <section id="tab-swimmers" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏊‍♂️ قائمة السباحين والاشتراكات</div>
+            <button class="btn-gold" onclick="openSwimmerModal()">+ إضافة سباح جديد</button>
+          </div>
+
+          <div class="att-toolbar">
+            <div>
+              <input type="text" id="swim-search" placeholder="🔍 بحث بالاسم أو الهاتف..." oninput="renderSwimmers()" />
+            </div>
+            <div>
+              <select id="swim-filter-branch" onchange="renderSwimmers()">
+                <option value="all">كل الفروع</option>
+                <option value="شبين القناطر">شبين القناطر</option>
+                <option value="طحا نوب">طحا نوب</option>
+                <option value="كفر طحا">كفر طحا</option>
+                <option value="الأحراز">الأحراز</option>
+              </select>
+            </div>
+            <div>
+              <select id="swim-filter-status" onchange="renderSwimmers()">
+                <option value="all">كل الحالات</option>
+                <option value="due">عليه متبقي مالي</option>
+                <option value="low">قرب يخلص حصصه (≤2)</option>
+                <option value="finished">خلّص الحصص (0)</option>
+                <option value="frozen">مجمد مؤقتاً</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>الفرع والمستوى</th>
+                  <th>الحصص (متبقي / إجمالي)</th>
+                  <th>المدفوع / المتبقي</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="swimmers-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ATTENDANCE & EXCUSES -->
+      <section id="tab-attendance" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✅ التحضير اليومي متعدد الوحدات والأعذار</div>
+            <span class="badge badge-blue" id="today-date-label"></span>
+          </div>
+
+          <div class="att-toolbar">
+            <div>
+              <label>تصفية بالفرع</label>
+              <select id="att-branch" onchange="renderAttendance()">
+                <option value="all">كل الفروع</option>
+                <option value="شبين القناطر">شبين القناطر</option>
+                <option value="طحا نوب">طحا نوب</option>
+                <option value="كفر طحا">كفر طحا</option>
+                <option value="الأحراز">الأحراز</option>
+              </select>
+            </div>
+            <div>
+              <label>بحث سريع بالاسم</label>
+              <input type="text" id="att-search" placeholder="اكتب اسم السباح..." oninput="renderAttendance()" />
+            </div>
+            <div>
+              <label>عدد الوحدات في الضغطة الواحدة</label>
+              <select id="att-batch-units">
+                <option value="1">1 وحدة تدريبية (افتراضي)</option>
+                <option value="2">2 وحدتين تدريبيتين معاً</option>
+                <option value="3">3 وحدات تدريبية معاً</option>
+                <option value="4">4 وحدات تدريبية معاً</option>
+              </select>
+            </div>
+            <div id="att-coach-selector-wrap">
+              <label>الكابتن المسؤول عن الوحدة</label>
+              <select id="att-coach-select"></select>
+            </div>
+          </div>
+
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+            💡 يمكنك تسجيل حضور السباح أكثر من مرة في نفس اليوم (حتى 4 وحدات تدريبية أو أكثر)، أو تسجيل <strong>عذر</strong> (لا يخصم من رصيد حصص السباح)، أو الضغط على <strong>↺ تراجع</strong> لإلغاء آخر وحدة مسجلة اليوم.
+          </p>
+
+          <div class="att-grid" id="attendance-grid"></div>
+        </div>
+      </section>
+
+      <!-- 4. TREASURY & PROFIT SPLIT -->
+      <section id="tab-treasury" class="section manager-only">
+        <div class="stats-grid" id="treasury-stats"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🤝 إعدادات حصة النادي وتوزيع الأرباح على الشركاء</div>
+            <button class="btn-gold btn-sm" onclick="saveProfitSettings()">💾 حفظ النسب</button>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label>طريقة حساب حصة النادي / إيجار الحمام</label>
+              <select id="club-share-type" onchange="renderTreasury()">
+                <option value="net_pct">% من صافي الربح</option>
+                <option value="rev_pct">% من إجمالي الإيرادات</option>
+                <option value="fixed">مبلغ ثابت شهرياً (ج.م)</option>
+              </select>
+            </div>
+            <div>
+              <label>قيمة حصة النادي (% أو ج.م)</label>
+              <input type="number" id="club-share-val" oninput="renderTreasury()" />
+            </div>
+            <div>
+              <label>🏊‍♂️ ك. د. حسن حمدي (رئيس مجلس الإدارة %)</label>
+              <input type="number" id="partner-hassan" oninput="renderTreasury()" />
+            </div>
+            <div>
+              <label>⏱️ ك. محمد العوضي سيوة (المدير الفني %)</label>
+              <input type="number" id="partner-siwa" oninput="renderTreasury()" />
+            </div>
+            <div>
+              <label>📋 ك. محمود عاطف (المدير الإداري %)</label>
+              <input type="number" id="partner-mahmoud" oninput="renderTreasury()" />
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+              <div id="partners-sum-status" style="font-size: 0.88rem; font-weight: 700;"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-top: 14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الجهة / الشريك</th>
+                  <th>النسبة / الطريقة</th>
+                  <th>المبلغ المستحق هذا الشهر</th>
+                </tr>
+              </thead>
+              <tbody id="profit-dist-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💸 تسجيل المصروفات</div>
+          </div>
+          <div class="att-toolbar">
+            <input type="text" id="exp-title" placeholder="بيان المصروف (أدوات، صيانة، ضيافة...)" />
+            <input type="number" id="exp-amount" placeholder="المبلغ (ج.م)" />
+            <select id="exp-branch">
+              <option value="عام">مصروف عام</option>
+              <option value="شبين القناطر">شبين القناطر</option>
+              <option value="طحا نوب">طحا نوب</option>
+              <option value="كفر طحا">كفر طحا</option>
+              <option value="الأحراز">الأحراز</option>
+            </select>
+            <button class="btn-gold" onclick="addExpense()">+ تسجيل مصروف</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>البيان</th>
+                  <th>الفرع</th>
+                  <th>المبلغ</th>
+                  <th>سجّله</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PAYROLL -->
+      <section id="tab-payroll" class="section manager-only">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 رواتب الكباتن (تُحسب تلقائياً من الوحدات التدريبية)</div>
+            <button class="btn-gold btn-sm" onclick="openCoachModal()">+ إضافة كابتن</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الكابتن</th>
+                  <th>الوحدات المسجلة</th>
+                  <th>سعر الوحدة</th>
+                  <th>تعديل يدوي (+/-)</th>
+                  <th>مكافأة ثابتة</th>
+                  <th>سلف / خصومات</th>
+                  <th>الصافي المستحق</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="payroll-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS, CLOUD SYNC & INDEPENDENT MONTH CLOSING -->
+      <section id="tab-settings" class="section manager-only">
+        <!-- Cloud Sync Setup (Firebase Firestore) -->
+        <div class="card" style="border-color: var(--info);">
+          <div class="card-header">
+            <div class="card-title" style="color: #7dd3fc;">☁️ الربط السحابي اللحظي بين الموبايل واللابتوب (Firebase Cloud)</div>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-main); line-height: 1.7; margin-bottom: 12px;">
+            لربط جميع أجهزة الكباتن والإداريين في الفروع الأربعة بقاعدة بيانات واحدة تتحدث لحظياً:
+            <br>1. أنشئ مشروعاً مجانياً على <strong>console.firebase.google.com</strong> وفعّل <strong>Firestore Database</strong>.
+            <br>2. الصق كود إعدادات <code>firebaseConfig</code> بالأسفل واضغط <strong>تفعيل المزامنة السحابية</strong>.
+          </p>
+          <textarea id="firebase-config-input" rows="5" placeholder='الصق هنا كود firebaseConfig أو JSON مثل: {"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+            <button class="btn-gold" onclick="connectFirebaseCloud()">☁️ حفظ وتفعيل المزامنة السحابية</button>
+            <button class="btn-danger btn-sm" onclick="disconnectFirebaseCloud()">فصل السحابة والعودة للحفظ المحلي</button>
+          </div>
+        </div>
+
+        <!-- Independent Month Closing -->
+        <div class="card" style="border-color: var(--gold-main);">
+          <div class="card-header">
+            <div class="card-title">🔒 تقفيل الشهر المالي المستقل (الخزينة والرواتب فقط)</div>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-main); line-height: 1.7; margin-bottom: 14px;">
+            عند تنفيذ <strong>تقفيل الشهر المالي</strong>:
+            <br>✅ يتم أرشفة <strong>إيرادات الشهر، المصروفات، رواتب الكباتن، وصافي الأرباح</strong> في سجل الشهور السابقة وتصفير عدادات الخزينة للشهر الجديد.
+            <br>🛡️ <strong>لن يتم حذف أي سباح أو تغيير رصيد حصصه المتبقية أو مسح المبالغ المتبقية عليه</strong> — اشتراكات السباحين مستمرة بشكل طبيعي تماماً.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="next-month-name" placeholder="اسم الشهر الجديد (مثلاً: يناير 2027)" style="max-width: 260px;" />
+            <button class="btn-gold" onclick="closeFinancialMonth()">🔒 تقفيل الشهر المالي وترحيله للأرشيف</button>
+          </div>
+
+          <div class="table-wrap" style="margin-top: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>الشهر المقفول</th>
+                  <th>تاريخ التقفيل</th>
+                  <th>الإيرادات</th>
+                  <th>المصروفات والرواتب</th>
+                  <th>صافي الربح</th>
+                </tr>
+              </thead>
+              <tbody id="archives-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Logo & Users -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🛡️ شعار الأكاديمية (Logo) وإدارة المستخدمين</div>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; background: rgba(9,21,38,0.6); padding: 12px; border-radius: 12px;">
+            <div class="crest-mini" id="settings-crest" style="width: 64px; height: 64px;"></div>
+            <div style="flex: 1; min-width: 220px;">
+              <label>تحديث صورة الشعار الرسمي (PNG / JPG)</label>
+              <input type="file" accept="image/*" onchange="uploadCustomLogo(event)" />
+            </div>
+            <button class="btn-navy btn-sm" onclick="resetDefaultLogo()">استعادة الشعار الافتراضي</button>
+          </div>
+
+          <div class="card-header">
+            <div class="card-title">🔐 المستخدمين والصلاحيات</div>
+            <button class="btn-gold btn-sm" onclick="openUserModal()">+ إضافة مستخدم</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>الصلاحية</th>
+                  <th>الفرع المخصص</th>
+                  <th>مربوط بكابتن</th>
+                  <th>PIN</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="users-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Backup & Export -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💾 النسخ الاحتياطي وتصدير البيانات</div>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-navy" onclick="exportCSV()">📥 تصدير السباحين Excel (CSV)</button>
+            <button class="btn-navy" onclick="downloadBackup()">💾 تحميل نسخة احتياطية (JSON)</button>
+            <label class="btn-navy" style="cursor: pointer; margin: 0;">
+              📂 استرجاع نسخة احتياطية
+              <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT SWIMMER -->
+  <div class="modal-backdrop" id="swimmer-modal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title" id="swimmer-modal-title">🏊‍♂️ إضافة سباح جديد</div>
+        <button class="btn-danger btn-sm" onclick="closeModal('swimmer-modal')">✕</button>
+      </div>
+      <input type="hidden" id="edit-swimmer-id" />
+      <div class="form-grid">
+        <div class="form-full">
+          <label>اسم السباح بالكامل *</label>
+          <input type="text" id="sw-name" placeholder="مثال: ياسين أحمد محمود" />
+        </div>
+        <div>
+          <label>رقم واتساب ولي الأمر *</label>
+          <input type="tel" id="sw-phone" placeholder="010xxxxxxxx" />
+        </div>
+        <div>
+          <label>الفرع *</label>
+          <select id="sw-branch">
+            <option value="شبين القناطر">شبين القناطر</option>
+            <option value="طحا نوب">طحا نوب</option>
+            <option value="كفر طحا">كفر طحا</option>
+            <option value="الأحراز">الأحراز</option>
+          </select>
+        </div>
+        <div>
+          <label>المستوى</label>
+          <select id="sw-level">
+            <option value="تعليمي مبتدئ">تعليمي مبتدئ</option>
+            <option value="تعليمي متقدّم">تعليمي متقدّم</option>
+            <option value="تجهيزي ستار 1">تجهيزي ستار 1</option>
+            <option value="تجهيزي ستار 2">تجهيزي ستار 2</option>
+            <option value="فريق تنافسي">فريق تنافسي</option>
+            <option value="إنقاذ">إنقاذ</option>
+          </select>
+        </div>
+        <div>
+          <label>أيام ومواعيد التدريب</label>
+          <input type="text" id="sw-schedule" placeholder="مثال: سبت وثلاثاء 5 م" />
+        </div>
+        <div>
+          <label>عدد حصص الاشتراك *</label>
+          <input type="number" id="sw-total-sessions" value="8" min="1" />
+        </div>
+        <div>
+          <label>قيمة الاشتراك (ج.م) *</label>
+          <input type="number" id="sw-fee" value="500" min="0" />
+        </div>
+        <div class="form-full" id="sw-initial-pay-wrap">
+          <label>الدفعة الأولى المستلمة الآن (ج.م) — تُسجل في عهدتك</label>
+          <input type="number" id="sw-paid" value="500" min="0" />
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 16px;">
+        <button class="btn-gold" style="flex: 1;" onclick="saveSwimmer()">💾 حفظ البيانات</button>
+        <button class="btn-navy" onclick="closeModal('swimmer-modal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PAYMENT / RENEWAL -->
+  <div class="modal-backdrop" id="payment-modal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title">💵 تسجيل دفعة مالية / تجديد اشتراك</div>
+        <button class="btn-danger btn-sm" onclick="closeModal('payment-modal')">✕</button>
+      </div>
+      <input type="hidden" id="pay-swimmer-id" />
+      <p id="pay-swimmer-summary" style="font-size: 0.9rem; color: var(--gold-light); margin-bottom: 12px;"></p>
+      <div class="form-grid">
+        <div>
+          <label>نوع العملية</label>
+          <select id="pay-type" onchange="toggleRenewalFields()">
+            <option value="installment">سداد متبقي من الاشتراك الحالي</option>
+            <option value="renewal">تجديد اشتراك جديد (إضافة حصص)</option>
+          </select>
+        </div>
+        <div>
+          <label>المبلغ المدفوع الآن (ج.م) *</label>
+          <input type="number" id="pay-amount" min="1" />
+        </div>
+        <div id="renewal-extra-fields" class="form-full hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <label>عدد الحصص الجديدة</label>
+            <input type="number" id="renew-sessions" value="8" min="1" />
+          </div>
+          <div>
+            <label>إجمالي قيمة الاشتراك الجديد</label>
+            <input type="number" id="renew-fee" value="500" min="0" />
+          </div>
+        </div>
+        <div class="form-full">
+          <label>ملاحظة</label>
+          <input type="text" id="pay-note" placeholder="مثال: سداد باقي اشتراك ديسمبر" />
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 16px;">
+        <button class="btn-success" style="flex: 1;" onclick="submitPayment(false)">✅ حفظ الدفعة فقط</button>
+        <button class="btn-gold" style="flex: 1;" onclick="submitPayment(true)">📲 حفظ + إيصال واتساب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SWIMMER LOGS -->
+  <div class="modal-backdrop" id="history-modal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title" id="history-modal-title">📋 سجل الحضور والأعذار والمدفوعات</div>
+        <button class="btn-danger btn-sm" onclick="closeModal('history-modal')">✕</button>
+      </div>
+      <h4 style="color: var(--gold-light); margin-bottom: 6px; font-size: 0.92rem;">📅 سجل الحضور والأعذار</h4>
+      <div class="table-wrap" style="max-height: 210px; margin-bottom: 14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ والوقت</th>
+              <th>النوع</th>
+              <th>المسؤول / الكابتن</th>
+            </tr>
+          </thead>
+          <tbody id="history-att-body"></tbody>
+        </table>
+      </div>
+      <div id="history-pay-section">
+        <h4 style="color: var(--gold-light); margin-bottom: 6px; font-size: 0.92rem;">💵 سجل المدفوعات</h4>
+        <div class="table-wrap" style="max-height: 180px;">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>المبلغ</th>
+                <th>استلمها (العهدة)</th>
+                <th>ملاحظة</th>
+              </tr>
+            </thead>
+            <tbody id="history-pay-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COACH EDIT -->
+  <div class="modal-backdrop" id="coach-modal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title">👥 بيانات راتب الكابتن</div>
+        <button class="btn-danger btn-sm" onclick="closeModal('coach-modal')">✕</button>
+      </div>
+      <input type="hidden" id="edit-coach-id" />
+      <div class="form-grid">
+        <div class="form-full">
+          <label>اسم الكابتن *</label>
+          <input type="text" id="coach-name" />
+        </div>
+        <div>
+          <label>سعر الوحدة التدريبية (ج.م)</label>
+          <input type="number" id="coach-rate" value="100" />
+        </div>
+        <div>
+          <label>تعديل الوحدات (+ أو -)</label>
+          <input type="number" id="coach-adj" value="0" />
+        </div>
+        <div>
+          <label>ثابت / مكافآت (ج.م)</label>
+          <input type="number" id="coach-bonus" value="0" />
+        </div>
+        <div>
+          <label>سلف / خصومات (ج.م)</label>
+          <input type="number" id="coach-deduct" value="0" />
+        </div>
+      </div>
+      <button class="btn-gold" style="width: 100%; margin-top: 16px;" onclick="saveCoach()">💾 حفظ بيانات الراتب</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT USER -->
+  <div class="modal-backdrop" id="user-modal">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title" id="user-modal-title">🔐 إضافة مستخدم جديد</div>
+        <button class="btn-danger btn-sm" onclick="closeModal('user-modal')">✕</button>
+      </div>
+      <input type="hidden" id="edit-user-id" />
+      <div class="form-grid">
+        <div class="form-full">
+          <label>اسم المستخدم *</label>
+          <input type="text" id="new-user-name" placeholder="مثال: أ. أحمد (إداري الأحراز)" />
+        </div>
+        <div>
+          <label>الصلاحية *</label>
+          <select id="new-user-role">
+            <option value="manager">مدير عام (كامل الصلاحيات)</option>
+            <option value="admin">إداري فرع (إضافة سباح + تحصيل + تحضير)</option>
+            <option value="coach">كابتن (تحضير وأعذار فقط)</option>
+          </select>
+        </div>
+        <div>
+          <label>الفرع المخصص</label>
+          <select id="new-user-branch">
+            <option value="all">جميع الفروع</option>
+            <option value="شبين القناطر">شبين القناطر</option>
+            <option value="طحا نوب">طحا نوب</option>
+            <option value="كفر طحا">كفر طحا</option>
+            <option value="الأحراز">الأحراز</option>
+          </select>
+        </div>
+        <div>
+          <label>ربط بكابتن (لحساب الوحدات)</label>
+          <select id="new-user-coach"></select>
+        </div>
+        <div>
+          <label>الرقم السري / الباسورد PIN (4 أرقام أو أكثر) *</label>
+          <input type="text" id="new-user-pin" maxlength="10" placeholder="7777" />
+        </div>
+      </div>
+      <button class="btn-gold" style="width: 100%; margin-top: 16px;" onclick="saveUser()">💾 حفظ بيانات المستخدم والباسورد</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'hsaq_champions_v4';
+    const FB_CONFIG_KEY = 'hsaq_firebase_cfg_v1';
+
+    const DEFAULT_STATE = {
+      currentMonth: 'ديسمبر 2026',
+      customLogo: null,
+      users: [
+        { id: 'u1', name: 'ك. د. حسن حمدي', role: 'manager', branch: 'all', coachId: null, pin: '1111' },
+        { id: 'u2', name: 'ك. محمد العوضي سيوة', role: 'manager', branch: 'all', coachId: null, pin: '2222' },
+        { id: 'u3', name: 'ك. محمود عاطف', role: 'manager', branch: 'all', coachId: null, pin: '3333' },
+        { id: 'u4', name: 'أ. إداري الفرع', role: 'admin', branch: 'all', coachId: null, pin: '4444' },
+        { id: 'u5', name: 'ك. صلاح الشيمي', role: 'coach', branch: 'all', coachId: 'c1', pin: '5555' },
+        { id: 'u6', name: 'ك. محمود بان', role: 'coach', branch: 'all', coachId: 'c2', pin: '6666' }
+      ],
+      coaches: [
+        { id: 'c1', name: 'ك. صلاح الشيمي', rate: 120, units: 0, adj: 0, bonus: 0, deduct: 0 },
+        { id: 'c2', name: 'ك. محمود بان', rate: 100, units: 0, adj: 0, bonus: 0, deduct: 0 },
+        { id: 'c3', name: 'ك. رضوى السيد', rate: 100, units: 0, adj: 0, bonus: 0, deduct: 0 },
+        { id: 'c4', name: 'ك. أحمد صبيح', rate: 110, units: 0, adj: 0, bonus: 0, deduct: 0 }
+      ],
+      swimmers: [
+        {
+          id: 's1', name: 'ياسين محمود إبراهيم', phone: '01001234567', branch: 'طحا نوب',
+          level: 'تجهيزي ستار 1', schedule: 'سبت وثلاثاء 5 م', totalSessions: 8, remainingSessions: 5,
+          fee: 550, paid: 550, frozen: false, logs: []
+        },
+        {
+          id: 's2', name: 'سلمى كريم عبد الله', phone: '01112345678', branch: 'شبين القناطر',
+          level: 'تعليمي متقدّم', schedule: 'أحد وأربعاء 4 م', totalSessions: 8, remainingSessions: 2,
+          fee: 500, paid: 300, frozen: false, logs: []
+        },
+        {
+          id: 's3', name: 'عمر طارق السيد', phone: '01223456789', branch: 'الأحراز',
+          level: 'فريق تنافسي', schedule: 'يومياً 6 م', totalSessions: 16, remainingSessions: 12,
+          fee: 900, paid: 900, frozen: false, logs: []
+        },
+        {
+          id: 's4', name: 'مريم هاني فؤاد', phone: '01098765432', branch: 'كفر طحا',
+          level: 'تعليمي مبتدئ', schedule: 'خميس وجمعة 3 م', totalSessions: 8, remainingSessions: 6,
+          fee: 450, paid: 250, frozen: false, logs: []
+        }
+      ],
+      payments: [
+        { id: 'p1', date: todayISO(), swimmerId: 's1', swimmerName: 'ياسين محمود إبراهيم', branch: 'طحا نوب', amount: 550, collector: 'ك. د. حسن حمدي', collectorRole: 'مدير عام', note: 'اشتراك جديد' },
+        { id: 'p2', date: todayISO(), swimmerId: 's2', swimmerName: 'سلمى كريم عبد الله', branch: 'شبين القناطر', amount: 300, collector: 'أ. إداري الفرع', collectorRole: 'إداري فرع', note: 'دفعة أولى' },
+        { id: 'p3', date: todayISO(), swimmerId: 's3', swimmerName: 'عمر طارق السيد', branch: 'الأحراز', amount: 900, collector: 'ك. محمود عاطف', collectorRole: 'مدير عام', note: 'اشتراك فريق' },
+        { id: 'p4', date: todayISO(), swimmerId: 's4', swimmerName: 'مريم هاني فؤاد', branch: 'كفر طحا', amount: 250, collector: 'أ. إداري الفرع', collectorRole: 'إداري فرع', note: 'دفعة أولى' }
+      ],
+      expenses: [],
+      profitConfig: { clubType: 'net_pct', clubVal: 20, hassan: 34, siwa: 33, mahmoud: 33 },
+      archives: []
+    };
+
+    let state = loadState();
+    let selectedLoginUserId = state.users[0].id;
+    let currentUser = null;
+    let db = null;
+    let isCloudConnected = false;
+    let ignoreNextSnapshot = false;
+    let cloudUnsubscribe = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Local storage write error:', e);
+        showToast('⚠️ تعذّر الحفظ المحلي، تحقق من مساحة التخزين');
+      }
+      if (isCloudConnected && db) {
+        ignoreNextSnapshot = true;
+        db.collection('hsaq_academy').doc('main_state').set({
+          payload: JSON.stringify(state),
+          updatedAt: new Date().toISOString()
+        }).then(() => {
+          setTimeout(() => { ignoreNextSnapshot = false; }, 500);
+        }).catch(err => {
+          ignoreNextSnapshot = false;
+          console.error('Cloud sync write error:', err);
+          showToast('⚠️ تعذّر الحفظ السحابي، تم الحفظ محلياً');
+        });
+      }
+    }
+
+    function updateSyncBadges(connected) {
+      isCloudConnected = connected;
+      const loginBadge = document.getElementById('login-sync-status');
+      const headerBadge = document.getElementById('header-sync-status');
+      if (connected) {
+        if (loginBadge) { loginBadge.textContent = '☁️ متصل بالسحابة اللحظية (مزامنة حية)'; loginBadge.classList.add('cloud-on'); }
+        if (headerBadge) { headerBadge.textContent = '☁️ سحابي لحظي'; headerBadge.classList.add('cloud-on'); }
+      } else {
+        if (loginBadge) { loginBadge.textContent = '💾 وضع الحفظ المحلي (جاهز للربط السحابي)'; loginBadge.classList.remove('cloud-on'); }
+        if (headerBadge) { headerBadge.textContent = '💾 حفظ محلي'; headerBadge.classList.remove('cloud-on'); }
+      }
+    }
+
+    function initFirebaseFromStorage() {
+      const savedCfg = localStorage.getItem(FB_CONFIG_KEY);
+      if (!savedCfg) return;
+      const inputEl = document.getElementById('firebase-config-input');
+      if (inputEl) inputEl.value = savedCfg;
+      try {
+        const cfg = JSON.parse(savedCfg);
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        db = firebase.firestore();
+        cloudUnsubscribe = db.collection('hsaq_academy').doc('main_state').onSnapshot(doc => {
+          if (ignoreNextSnapshot) { ignoreNextSnapshot = false; return; }
+          if (doc.exists && doc.data().payload) {
+            state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(doc.data().payload));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderCrests();
+            renderLoginUsers();
+            if (currentUser) renderAll();
+          } else {
+            saveState();
+          }
+        }, err => {
+          console.error('Firestore listener error:', err);
+          updateSyncBadges(false);
+          showToast('⚠️ تعذّر الاتصال السحابي، تم التحويل للحفظ المحلي');
+        });
+        updateSyncBadges(true);
+      } catch (e) {
+        console.error('Firebase init failed:', e);
+        updateSyncBadges(false);
+      }
+    }
+
+    function connectFirebaseCloud() {
+      let raw = document.getElementById('firebase-config-input').value.trim();
+      if (!raw) return showToast('يرجى لصق كود إعدادات Firebase أولاً');
+      try {
+        // Extract object if user pasted full JS snippet
+        const match = raw.match(/\{[\s\S]*\}/);
+        if (match) raw = match[0];
+        // Convert unquoted JS keys to valid JSON
+        const jsonStr = raw.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":').replace(/'/g, '"');
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed.projectId || !parsed.apiKey) return showToast('تأكد من وجود apiKey و projectId');
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed, null, 2));
+        showToast('☁️ جاري تفعيل الربط السحابي...');
+        setTimeout(() => location.reload(), 600);
+      } catch (err) {
+        showToast('❌ صيغة كود Firebase غير صحيحة، تأكد من نسخ القوسين { ... }');
+      }
+    }
+
+    function disconnectFirebaseCloud() {
+      if (typeof cloudUnsubscribe === 'function') {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      db = null;
+      localStorage.removeItem(FB_CONFIG_KEY);
+      updateSyncBadges(false);
+      showToast('تم فصل السحابة والعودة للحفظ المحلي');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function updateThemeButton() {
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      btn.textContent = isLight ? '🌙 الوضع الليلي' : '☀️ الوضع النهاري';
+      btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+    }
+
+    function applyTheme(theme) {
+      const nextTheme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      try { localStorage.setItem('hsaq_theme', nextTheme); } catch (e) {}
+      updateThemeButton();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', current);
+      updateThemeButton();
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function nowTime() { return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+    function escapeHTML(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderCrests() {
+      ['login-crest', 'header-crest', 'settings-crest'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (state.customLogo) {
+          el.innerHTML = `<img src="${state.customLogo}" alt="HSAQ Logo" />`;
+        } else {
+          el.innerHTML = document.getElementById('svg-crest-template').innerHTML;
+        }
+      });
+    }
+
+    /* LOGIN */
+    function renderLoginUsers() {
+      const grid = document.getElementById('login-users-list');
+      grid.innerHTML = state.users.map(u => {
+        const roleLabel = u.role === 'manager' ? '👑 مدير عام' : (u.role === 'admin' ? '📋 إداري فرع' : '🏊‍♂️ كابتن');
+        const roleClass = u.role === 'manager' ? 'role-manager' : (u.role === 'admin' ? 'role-admin' : 'role-coach');
+        const sel = u.id === selectedLoginUserId ? 'selected' : '';
+        return `
+          <div class="user-card ${sel}" onclick="selectLoginUser('${u.id}')">
+            <div style="font-weight: 800; font-size: 0.95rem;">${escapeHTML(u.name)}</div>
+            <span class="role-badge ${roleClass}">${roleLabel}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectLoginUser(id) {
+      selectedLoginUserId = id;
+      renderLoginUsers();
+      document.getElementById('login-pin').focus();
+    }
+
+    function handleLogin() {
+      const pin = document.getElementById('login-pin').value.trim();
+      const user = state.users.find(u => u.id === selectedLoginUserId);
+      if (!user) return showToast('اختر حساباً أولاً');
+      if (user.pin !== pin) return showToast('❌ الرقم السري غير صحيح');
+
+      currentUser = user;
+      document.getElementById('login-pin').value = '';
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      applyPermissions();
+      renderAll();
+      showToast(`أهلاً بك يا ${user.name}`);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function applyPermissions() {
+      const roleText = currentUser.role === 'manager' ? 'مدير عام' : (currentUser.role === 'admin' ? 'إداري فرع' : 'كابتن (تحضير وأعذار فقط)');
+      document.getElementById('current-user-info').textContent = `${currentUser.name} • ${roleText}`;
+      document.getElementById('current-month-badge').textContent = `شهر ${state.currentMonth}`;
+      document.getElementById('today-date-label').textContent = `تاريخ اليوم: ${todayISO()}`;
+
+      document.querySelectorAll('.manager-only').forEach(el => {
+        el.classList.toggle('hidden', currentUser.role !== 'manager');
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const target = tab.dataset.tab;
+        if (currentUser.role === 'coach') {
+          tab.classList.toggle('hidden', target !== 'attendance');
+        } else if (currentUser.role === 'admin') {
+          const allowed = ['dashboard', 'swimmers', 'attendance'].includes(target);
+          tab.classList.toggle('hidden', !allowed);
+        } else {
+          tab.classList.remove('hidden');
+        }
+      });
+
+      const branchLocked = currentUser.role !== 'manager' && currentUser.branch && currentUser.branch !== 'all';
+      if (branchLocked) {
+        document.getElementById('att-branch').value = currentUser.branch;
+        document.getElementById('att-branch').disabled = true;
+        document.getElementById('swim-filter-branch').value = currentUser.branch;
+        document.getElementById('swim-filter-branch').disabled = true;
+        document.getElementById('sw-branch').value = currentUser.branch;
+        document.getElementById('sw-branch').disabled = true;
+      } else {
+        document.getElementById('att-branch').disabled = false;
+        document.getElementById('swim-filter-branch').disabled = false;
+        document.getElementById('sw-branch').disabled = false;
+      }
+
+      if (currentUser.role === 'coach') switchTab('attendance');
+      else switchTab('dashboard');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === `tab-${tabName}`));
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!currentUser) return;
+      renderDashboard();
+      renderSwimmers();
+      renderAttendance();
+      if (currentUser.role === 'manager') {
+        renderTreasury();
+        renderPayroll();
+        renderSettings();
+      }
+    }
+
+    /* DASHBOARD */
+    function renderDashboard() {
+      const scopedSwimmers = state.swimmers.filter(s => currentUser.role === 'manager' || currentUser.branch === 'all' || s.branch === currentUser.branch);
+      const scopedPayments = state.payments.filter(p => currentUser.role === 'manager' || currentUser.branch === 'all' || p.branch === currentUser.branch);
+      const totalSwimmers = scopedSwimmers.length;
+      const today = todayISO();
+      let todayUnits = 0;
+      scopedSwimmers.forEach(s => {
+        (s.logs || []).forEach(l => {
+          if (l.date === today && l.type === 'present') todayUnits += 1;
+        });
+      });
+
+      const totalRevenue = scopedPayments.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalExpenses = state.expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalPayroll = state.coaches.reduce((a, c) => a + calcCoachNet(c), 0);
+      const netProfit = totalRevenue - totalExpenses - totalPayroll;
+      const totalDue = scopedSwimmers.reduce((a, s) => a + Math.max(0, Number(s.fee) - Number(s.paid)), 0);
+
+      let statsHTML = `
+        <div class="stat-card">
+          <div class="stat-label">إجمالي السباحين</div>
+          <div class="stat-value">${totalSwimmers}</div>
+          <div class="stat-sub">في 4 فروع نشطة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">وحدات حضور اليوم</div>
+          <div class="stat-value">${todayUnits}</div>
+          <div class="stat-sub">بتاريخ ${today}</div>
+        </div>
+      `;
+
+      if (currentUser.role === 'manager') {
+        statsHTML += `
+          <div class="stat-card">
+            <div class="stat-label">إيرادات الشهر المحصلة</div>
+            <div class="stat-value">${totalRevenue.toLocaleString()} ج.م</div>
+            <div class="stat-sub">متبقي عند السباحين: ${totalDue.toLocaleString()} ج.م</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">صافي الربح (بعد المصروفات والرواتب)</div>
+            <div class="stat-value" style="color: ${netProfit >= 0 ? '#6ee7b7' : '#fca5a5'}">${netProfit.toLocaleString()} ج.م</div>
+            <div class="stat-sub">المصروفات والرواتب: ${(totalExpenses + totalPayroll).toLocaleString()} ج.م</div>
+          </div>
+        `;
+      }
+      document.getElementById('dashboard-stats').innerHTML = statsHTML;
+
+      if (currentUser.role === 'manager') {
+        const custodyMap = {};
+        scopedPayments.forEach(p => {
+          const key = p.collector || 'غير محدد';
+          if (!custodyMap[key]) custodyMap[key] = { role: p.collectorRole || 'مسؤول', count: 0, total: 0 };
+          custodyMap[key].count += 1;
+          custodyMap[key].total += Number(p.amount || 0);
+        });
+        const custodyRows = Object.entries(custodyMap);
+        document.getElementById('custody-table').innerHTML = custodyRows.length ? custodyRows.map(([name, info]) => `
+          <tr>
+            <td><strong>${escapeHTML(name)}</strong></td>
+            <td><span class="badge badge-blue">${info.role}</span></td>
+            <td>${info.count} عملية</td>
+            <td style="color: var(--gold-light); font-weight: 800;">${info.total.toLocaleString()} ج.م</td>
+          </tr>
+        `).join('') : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">لا توجد تحصيلات مسجلة هذا الشهر</td></tr>`;
+      }
+
+      const branches = (currentUser.role === 'manager' || currentUser.branch === 'all')
+        ? ['شبين القناطر', 'طحا نوب', 'كفر طحا', 'الأحراز']
+        : [currentUser.branch];
+      document.getElementById('branch-stats-table').innerHTML = branches.map(b => {
+        const bSwimmers = scopedSwimmers.filter(s => s.branch === b);
+        let bToday = 0;
+        bSwimmers.forEach(s => (s.logs || []).forEach(l => { if (l.date === today && l.type === 'present') bToday++; }));
+        const bRev = scopedPayments.filter(p => p.branch === b).reduce((a, p) => a + Number(p.amount || 0), 0);
+        const bDue = bSwimmers.reduce((a, s) => a + Math.max(0, Number(s.fee) - Number(s.paid)), 0);
+        return `
+          <tr>
+            <td><strong>${b}</strong></td>
+            <td>${bSwimmers.length} سباح</td>
+            <td><span class="badge badge-green">${bToday} وحدة</span></td>
+            <td class="manager-only">${bRev.toLocaleString()} ج.م</td>
+            <td class="manager-only" style="color: ${bDue > 0 ? '#fca5a5' : '#6ee7b7'}">${bDue.toLocaleString()} ج.م</td>
+          </tr>
+        `;
+      }).join('');
+
+      const lowSwimmers = scopedSwimmers.filter(s => !s.frozen && s.remainingSessions <= 2);
+      document.getElementById('alerts-table').innerHTML = lowSwimmers.length ? lowSwimmers.map(s => `
+        <tr>
+          <td><strong>${escapeHTML(s.name)}</strong></td>
+          <td>${escapeHTML(s.branch)}</td>
+          <td>${escapeHTML(s.level)}</td>
+          <td><span class="badge ${s.remainingSessions === 0 ? 'badge-red' : 'badge-yellow'}">${s.remainingSessions} حصة</span></td>
+          <td><button class="btn-success btn-sm" onclick="sendWhatsAppReminder('${s.id}')">📲 تذكير بالتجديد</button></td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">لا توجد اشتراكات قاربت على الانتهاء حالياً</td></tr>`;
+    }
+
+    /* SWIMMERS */
+    function renderSwimmers() {
+      const q = (document.getElementById('swim-search').value || '').trim().toLowerCase();
+      const scopedBranch = (currentUser.role !== 'manager' && currentUser.branch !== 'all') ? currentUser.branch : 'all';
+      const bFilter = scopedBranch !== 'all' ? scopedBranch : document.getElementById('swim-filter-branch').value;
+      const stFilter = document.getElementById('swim-filter-status').value;
+
+      const list = state.swimmers.filter(s => {
+        if (bFilter !== 'all' && s.branch !== bFilter) return false;
+        if (q && !s.name.toLowerCase().includes(q) && !(s.phone || '').includes(q)) return false;
+        const due = Math.max(0, Number(s.fee) - Number(s.paid));
+        if (stFilter === 'due' && due <= 0) return false;
+        if (stFilter === 'low' && (s.remainingSessions > 2 || s.remainingSessions === 0)) return false;
+        if (stFilter === 'finished' && s.remainingSessions > 0) return false;
+        if (stFilter === 'frozen' && !s.frozen) return false;
+        return true;
+      });
+
+      document.getElementById('swimmers-table').innerHTML = list.length ? list.map(s => {
+        const due = Math.max(0, Number(s.fee) - Number(s.paid));
+        let statusBadge = `<span class="badge badge-green">نشط</span>`;
+        if (s.frozen) statusBadge = `<span class="badge badge-blue">مجمد</span>`;
+        else if (s.remainingSessions === 0) statusBadge = `<span class="badge badge-red">خلّص الحصص</span>`;
+        else if (s.remainingSessions <= 2) statusBadge = `<span class="badge badge-yellow">قرب يخلص</span>`;
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHTML(s.name)}</strong><br>
+              <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(s.phone)}</span>
+            </td>
+            <td>${escapeHTML(s.branch)}<br><span style="font-size:0.78rem; color:var(--gold-light);">${escapeHTML(s.level)}</span></td>
+            <td><strong>${s.remainingSessions}</strong> / ${s.totalSessions}</td>
+            <td>
+              <span style="color:#6ee7b7;">مدفوع: ${s.paid}</span><br>
+              <span style="color:${due > 0 ? '#fca5a5' : 'var(--text-muted)'}; font-size:0.8rem;">متبقي: ${due} ج.م</span>
+            </td>
+            <td>${statusBadge}</td>
+            <td>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button class="btn-gold btn-sm" onclick="openPaymentModal('${s.id}')">💵 دفعة / تجديد</button>
+                <button class="btn-navy btn-sm" onclick="openHistoryModal('${s.id}')">📋 السجل</button>
+                <button class="btn-navy btn-sm" onclick="openSwimmerModal('${s.id}')">✏️</button>
+                <button class="btn-warning btn-sm" onclick="toggleFreeze('${s.id}')">${s.frozen ? '▶️ فك التجميد' : '❄️ تجميد'}</button>
+                ${currentUser.role === 'manager' ? `<button class="btn-danger btn-sm" onclick="deleteSwimmer('${s.id}')">🗑️</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">لا يوجد سباحين مطابقين للبحث</td></tr>`;
+    }
+
+    function openSwimmerModal(id = null) {
+      document.getElementById('edit-swimmer-id').value = id || '';
+      const payWrap = document.getElementById('sw-initial-pay-wrap');
+      if (id) {
+        const s = state.swimmers.find(x => x.id === id);
+        document.getElementById('swimmer-modal-title').textContent = '✏️ تعديل بيانات السباح';
+        document.getElementById('sw-name').value = s.name;
+        document.getElementById('sw-phone').value = s.phone;
+        document.getElementById('sw-branch').value = s.branch;
+        document.getElementById('sw-level').value = s.level;
+        document.getElementById('sw-schedule').value = s.schedule || '';
+        document.getElementById('sw-total-sessions').value = s.totalSessions;
+        document.getElementById('sw-fee').value = s.fee;
+        payWrap.classList.add('hidden');
+      } else {
+        document.getElementById('swimmer-modal-title').textContent = '🏊‍♂️ إضافة سباح جديد';
+        document.getElementById('sw-name').value = '';
+        document.getElementById('sw-phone').value = '';
+        if (currentUser.branch !== 'all') document.getElementById('sw-branch').value = currentUser.branch;
+        document.getElementById('sw-level').value = 'تعليمي مبتدئ';
+        document.getElementById('sw-schedule').value = '';
+        document.getElementById('sw-total-sessions').value = 8;
+        document.getElementById('sw-fee').value = 500;
+        document.getElementById('sw-paid').value = 500;
+        payWrap.classList.remove('hidden');
+      }
+      document.getElementById('swimmer-modal').classList.add('open');
+    }
+
+    function saveSwimmer() {
+      const id = document.getElementById('edit-swimmer-id').value;
+      const name = document.getElementById('sw-name').value.trim();
+      const phone = document.getElementById('sw-phone').value.trim();
+      const branch = (currentUser.role !== 'manager' && currentUser.branch !== 'all')
+        ? currentUser.branch
+        : document.getElementById('sw-branch').value;
+      const level = document.getElementById('sw-level').value;
+      const schedule = document.getElementById('sw-schedule').value.trim();
+      const totalSessions = Math.max(1, Number(document.getElementById('sw-total-sessions').value || 8));
+      const fee = Math.max(0, Number(document.getElementById('sw-fee').value || 0));
+
+      if (!name || !phone) return showToast('يرجى إدخال اسم السباح ورقم الهاتف');
+
+      if (id) {
+        const s = state.swimmers.find(x => x.id === id);
+        Object.assign(s, { name, phone, branch, level, schedule, totalSessions, fee });
+        showToast('تم تحديث بيانات السباح');
+      } else {
+        const paid = Math.max(0, Number(document.getElementById('sw-paid').value || 0));
+        const newSw = {
+          id: 's' + Date.now(),
+          name, phone, branch, level, schedule,
+          totalSessions,
+          remainingSessions: totalSessions,
+          fee,
+          paid,
+          frozen: false,
+          logs: []
+        };
+        state.swimmers.unshift(newSw);
+
+        if (paid > 0) {
+          const roleLabel = currentUser.role === 'manager' ? 'مدير عام' : 'إداري فرع';
+          state.payments.unshift({
+            id: 'p' + Date.now(),
+            date: todayISO(),
+            swimmerId: newSw.id,
+            swimmerName: name,
+            branch,
+            amount: paid,
+            collector: currentUser.name,
+            collectorRole: roleLabel,
+            note: 'دفعة اشتراك جديد'
+          });
+        }
+        showToast(`✅ تم إضافة السباح وتسجيل الدفعة في عهدة ${currentUser.name}`);
+      }
+
+      saveState();
+      closeModal('swimmer-modal');
+      renderAll();
+    }
+
+    function toggleFreeze(id) {
+      const s = state.swimmers.find(x => x.id === id);
+      if (!s) return;
+      s.frozen = !s.frozen;
+      saveState();
+      renderAll();
+      showToast(s.frozen ? '❄️ تم تجميد اشتراك السباح مؤقتاً' : '▶️ تم تفعيل اشتراك السباح');
+    }
+
+    function deleteSwimmer(id) {
+      if (currentUser.role !== 'manager') return showToast('❌ الحذف متاح للمدير العام فقط');
+      if (!confirm('هل أنت متأكد من حذف هذا السباح نهائياً؟')) return;
+      state.swimmers = state.swimmers.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('تم حذف السباح');
+    }
+
+    /* PAYMENTS & RENEWALS */
+    function openPaymentModal(id) {
+      const s = state.swimmers.find(x => x.id === id);
+      if (!s) return;
+      const due = Math.max(0, Number(s.fee) - Number(s.paid));
+      document.getElementById('pay-swimmer-id').value = id;
+      document.getElementById('pay-swimmer-summary').textContent =
+        `السباح: ${s.name} | الحصص المتبقية: ${s.remainingSessions} | المتبقي المالي: ${due} ج.م`;
+      document.getElementById('pay-type').value = due > 0 ? 'installment' : 'renewal';
+      document.getElementById('pay-amount').value = due > 0 ? due : s.fee;
+      document.getElementById('pay-note').value = '';
+      toggleRenewalFields();
+      document.getElementById('payment-modal').classList.add('open');
+    }
+
+    function toggleRenewalFields() {
+      const isRenew = document.getElementById('pay-type').value === 'renewal';
+      const el = document.getElementById('renewal-extra-fields');
+      el.classList.toggle('hidden', !isRenew);
+      el.style.display = isRenew ? 'grid' : 'none';
+    }
+
+    function submitPayment(sendWA) {
+      const id = document.getElementById('pay-swimmer-id').value;
+      const s = state.swimmers.find(x => x.id === id);
+      if (!s) return;
+
+      const type = document.getElementById('pay-type').value;
+      const amount = Math.max(0, Number(document.getElementById('pay-amount').value || 0));
+      const note = document.getElementById('pay-note').value.trim();
+
+      if (type === 'renewal') {
+        const addSessions = Math.max(1, Number(document.getElementById('renew-sessions').value || 8));
+        const newFee = Math.max(0, Number(document.getElementById('renew-fee').value || 500));
+        s.totalSessions = Number(s.totalSessions || 0) + addSessions;
+        s.remainingSessions = Number(s.remainingSessions || 0) + addSessions;
+        s.fee = Number(s.fee || 0) + newFee;
+        s.paid = Number(s.paid || 0) + amount;
+        s.frozen = false;
+      } else {
+        s.paid = Number(s.paid) + amount;
+      }
+
+      if (amount > 0) {
+        const roleLabel = currentUser.role === 'manager' ? 'مدير عام' : 'إداري فرع';
+        state.payments.unshift({
+          id: 'p' + Date.now(),
+          date: todayISO(),
+          swimmerId: s.id,
+          swimmerName: s.name,
+          branch: s.branch,
+          amount,
+          collector: currentUser.name,
+          collectorRole: roleLabel,
+          note: note || (type === 'renewal' ? 'تجديد اشتراك' : 'سداد متبقي')
+        });
+      }
+
+      saveState();
+      closeModal('payment-modal');
+      renderAll();
+      showToast(`✅ تم تسجيل ${amount} ج.م في عهدة ${currentUser.name}`);
+
+      if (sendWA) {
+        const due = Math.max(0, Number(s.fee) - Number(s.paid));
+        const msg = `أكاديمية شامبيونز للسباحة (HSAQ Champions) 🏊‍♂️
+إيصال استلام نقدية:
+السباح: ${s.name}
+الفرع: ${s.branch}
+المبلغ المدفوع: ${amount} ج.م
+المتبقي: ${due} ج.م
+رصيد الحصص الحالي: ${s.remainingSessions} حصة
+المستلم: ${currentUser.name}`;
+        openWhatsApp(s.phone, msg);
+      }
+    }
+
+    function sendWhatsAppReminder(id) {
+      const s = state.swimmers.find(x => x.id === id);
+      if (!s) return;
+      const msg = `أكاديمية شامبيونز للسباحة (HSAQ Champions) 🏊‍♂️
+ولي أمر البطل/ة: ${s.name}
+نحيطكم علماً بأن رصيد حصص الاشتراك الحالي هو (${s.remainingSessions} حصة).
+برجاء تجديد الاشتراك لضمان استمرار مواعيد التدريب بفرع ${s.branch}.`;
+      openWhatsApp(s.phone, msg);
+    }
+
+    function openWhatsApp(phone, text) {
+      let clean = (phone || '').replace(/\D/g, '');
+      if (clean.startsWith('0')) clean = '2' + clean;
+      window.open(`https://wa.me/${clean}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    /* ATTENDANCE & EXCUSES */
+    function renderAttendance() {
+      const branch = (currentUser.role !== 'manager' && currentUser.branch !== 'all')
+        ? currentUser.branch
+        : document.getElementById('att-branch').value;
+      const q = (document.getElementById('att-search').value || '').trim().toLowerCase();
+      const today = todayISO();
+
+      const coachSelect = document.getElementById('att-coach-select');
+      const prevCoach = coachSelect.value;
+      coachSelect.innerHTML = state.coaches.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      if (currentUser.coachId) {
+        coachSelect.value = currentUser.coachId;
+        coachSelect.disabled = true;
+      } else {
+        coachSelect.disabled = false;
+        if (prevCoach && state.coaches.some(c => c.id === prevCoach)) coachSelect.value = prevCoach;
+      }
+
+      const list = state.swimmers.filter(s => {
+        if (branch !== 'all' && s.branch !== branch) return false;
+        if (q && !s.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('attendance-grid').innerHTML = list.length ? list.map(s => {
+        const logs = s.logs || [];
+        const todayPresent = logs.filter(l => l.date === today && l.type === 'present');
+        const todayExcuses = logs.filter(l => l.date === today && l.type === 'excuse');
+        const hasToday = todayPresent.length > 0 || todayExcuses.length > 0;
+
+        return `
+          <div class="att-card ${hasToday ? 'has-today' : ''}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                <strong style="font-size:1rem;">${escapeHTML(s.name)}</strong>
+                <span class="badge ${s.remainingSessions > 2 ? 'badge-green' : (s.remainingSessions > 0 ? 'badge-yellow' : 'badge-red')}">
+                  متبقي: ${s.remainingSessions} حصة
+                </span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+                ${escapeHTML(s.branch)} • ${escapeHTML(s.level)} ${s.frozen ? '• ❄️ مجمد' : ''}
+              </div>
+              <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                ${todayPresent.length > 0 ? `<span class="badge badge-green">حضر اليوم: ${todayPresent.length} وحدة</span>` : ''}
+                ${todayExcuses.length > 0 ? `<span class="badge badge-yellow">عذر اليوم: ${todayExcuses.length}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="att-actions">
+              <button class="btn-success btn-sm" style="flex:1;" onclick="recordAttendance('${s.id}', 'present')" ${s.frozen ? 'disabled' : ''}>
+                ✅ تسجيل وحدة حضور
+              </button>
+              <button class="btn-warning btn-sm" onclick="recordAttendance('${s.id}', 'excuse')" ${s.frozen ? 'disabled' : ''}>
+                📝 عذر
+              </button>
+              ${hasToday ? `<button class="btn-danger btn-sm" title="تراجع عن آخر حركة اليوم" onclick="undoLastTodayLog('${s.id}')">↺ تراجع</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') : `<p style="color:var(--text-muted);">لا يوجد سباحين في هذا الفرع</p>`;
+    }
+
+    function recordAttendance(swimmerId, type) {
+      const s = state.swimmers.find(x => x.id === swimmerId);
+      if (!s) return;
+      if (s.frozen) return showToast('❄️ هذا السباح مجمد مؤقتاً');
+
+      const unitsCount = type === 'present' ? Math.max(1, Number(document.getElementById('att-batch-units').value || 1)) : 1;
+      const coachId = document.getElementById('att-coach-select').value;
+      const coach = state.coaches.find(c => c.id === coachId);
+      const recorderName = coach ? `${coach.name} (بواسطة ${currentUser.name})` : currentUser.name;
+
+      if (type === 'present') {
+        if (s.remainingSessions < unitsCount) {
+          if (!confirm(`رصيد السباح (${s.remainingSessions} حصة) أقل من (${unitsCount} وحدة). هل تريد الاستكمال؟`)) return;
+        }
+        s.remainingSessions = Math.max(0, s.remainingSessions - unitsCount);
+        for (let i = 0; i < unitsCount; i++) {
+          s.logs.unshift({
+            id: 'l' + Date.now() + '_' + i,
+            date: todayISO(),
+            time: nowTime(),
+            type: 'present',
+            coachId: coach ? coach.id : null,
+            by: recorderName
+          });
+        }
+        if (coach) coach.units = Number(coach.units || 0) + unitsCount;
+        showToast(`✅ تم تسجيل ${unitsCount} وحدة حضور لـ ${s.name}`);
+      } else {
+        const reasonInput = prompt(`سبب العذر للسباح (${s.name}) — لن يتم خصم حصة:`, 'ظرف صحي / امتحانات');
+        if (reasonInput === null) return;
+        const reason = reasonInput.trim() || 'بعذر';
+        s.logs.unshift({
+          id: 'l' + Date.now(),
+          date: todayISO(),
+          time: nowTime(),
+          type: 'excuse',
+          note: reason,
+          coachId: null,
+          by: `${currentUser.name} (${reason})`
+        });
+        showToast(`📝 تم تسجيل عذر لـ ${s.name} بدون خصم حصة`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function undoLastTodayLog(swimmerId) {
+      const s = state.swimmers.find(x => x.id === swimmerId);
+      if (!s || !s.logs) return;
+      const today = todayISO();
+      const idx = s.logs.findIndex(l => l.date === today);
+      if (idx === -1) return showToast('لا توجد حركات اليوم للتراجع عنها');
+
+      const removed = s.logs.splice(idx, 1)[0];
+      if (removed.type === 'present') {
+        s.remainingSessions = Math.min(s.totalSessions, s.remainingSessions + 1);
+        if (removed.coachId) {
+          const coach = state.coaches.find(c => c.id === removed.coachId);
+          if (coach && coach.units > 0) coach.units -= 1;
+        }
+        showToast(`↺ تم التراجع عن وحدة حضور واستعادة الحصة لـ ${s.name}`);
+      } else {
+        showToast(`↺ تم إلغاء العذر المسجل لـ ${s.name}`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function openHistoryModal(swimmerId) {
+      const s = state.swimmers.find(x => x.id === swimmerId);
+      if (!s) return;
+      document.getElementById('history-modal-title').textContent = `📋 سجل السباح: ${s.name}`;
+
+      const logs = s.logs || [];
+      document.getElementById('history-att-body').innerHTML = logs.length ? logs.map(l => `
+        <tr>
+          <td>${l.date} • ${l.time}</td>
+          <td>${l.type === 'present' ? '<span class="badge badge-green">حضور وحدة</span>' : '<span class="badge badge-yellow">عذر (بدون خصم)</span>'}</td>
+          <td>${escapeHTML(l.by)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">لا يوجد سجل حضور بعد</td></tr>`;
+
+      const paySec = document.getElementById('history-pay-section');
+      if (currentUser.role === 'coach') {
+        paySec.classList.add('hidden');
+      } else {
+        paySec.classList.remove('hidden');
+        const archivedPays = (state.archives || []).flatMap(a => a.payments || []);
+        const swPays = [...state.payments, ...archivedPays]
+          .filter(p => p.swimmerId === swimmerId)
+          .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        document.getElementById('history-pay-body').innerHTML = swPays.length ? swPays.map(p => `
+          <tr>
+            <td>${p.date}</td>
+            <td><strong>${p.amount} ج.م</strong></td>
+            <td>${escapeHTML(p.collector)}</td>
+            <td>${escapeHTML(p.note || '-')}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">لا توجد مدفوعات مسجلة</td></tr>`;
+      }
+
+      document.getElementById('history-modal').classList.add('open');
+    }
+
+    /* TREASURY & PROFIT SPLIT */
+    function renderTreasury() {
+      const totalRev = state.payments.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalExp = state.expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalPay = state.coaches.reduce((a, c) => a + calcCoachNet(c), 0);
+      const beforeClubNet = totalRev - totalExp - totalPay;
+
+      const cfg = state.profitConfig;
+      document.getElementById('club-share-type').value = cfg.clubType;
+      document.getElementById('club-share-val').value = cfg.clubVal;
+      document.getElementById('partner-hassan').value = cfg.hassan;
+      document.getElementById('partner-siwa').value = cfg.siwa;
+      document.getElementById('partner-mahmoud').value = cfg.mahmoud;
+
+      let clubAmount = 0;
+      if (cfg.clubType === 'net_pct') clubAmount = Math.max(0, Math.round(beforeClubNet * (Number(cfg.clubVal) / 100)));
+      else if (cfg.clubType === 'rev_pct') clubAmount = Math.round(totalRev * (Number(cfg.clubVal) / 100));
+      else clubAmount = Number(cfg.clubVal || 0);
+
+      const partnersPool = Math.max(0, beforeClubNet - clubAmount);
+      const sumPct = Number(cfg.hassan) + Number(cfg.siwa) + Number(cfg.mahmoud);
+      const sumEl = document.getElementById('partners-sum-status');
+      sumEl.textContent = `مجموع نسب الشركاء: ${sumPct}% ${sumPct === 100 ? '✅' : '⚠️ يجب أن يساوي 100%'}`;
+      sumEl.style.color = sumPct === 100 ? '#6ee7b7' : '#fca5a5';
+
+      document.getElementById('treasury-stats').innerHTML = `
+        <div class="stat-card"><div class="stat-label">إجمالي الإيرادات</div><div class="stat-value">${totalRev.toLocaleString()} ج.م</div></div>
+        <div class="stat-card"><div class="stat-label">المصروفات + الرواتب</div><div class="stat-value">${(totalExp + totalPay).toLocaleString()} ج.م</div></div>
+        <div class="stat-card"><div class="stat-label">حصة النادي / إيجار الحمام</div><div class="stat-value">${clubAmount.toLocaleString()} ج.م</div></div>
+        <div class="stat-card"><div class="stat-label">المتاح للتوزيع على الشركاء</div><div class="stat-value" style="color:#6ee7b7;">${partnersPool.toLocaleString()} ج.م</div></div>
+      `;
+
+      document.getElementById('profit-dist-table').innerHTML = `
+        <tr><td>🏛️ حصة النادي / إيجار الحمام</td><td>${cfg.clubType === 'fixed' ? 'مبلغ ثابت' : cfg.clubVal + '%'}</td><td><strong>${clubAmount.toLocaleString()} ج.م</strong></td></tr>
+        <tr><td>🏊‍♂️ ك. د. حسن حمدي</td><td>${cfg.hassan}%</td><td><strong>${Math.round(partnersPool * (cfg.hassan / 100)).toLocaleString()} ج.م</strong></td></tr>
+        <tr><td>⏱️ ك. محمد العوضي سيوة</td><td>${cfg.siwa}%</td><td><strong>${Math.round(partnersPool * (cfg.siwa / 100)).toLocaleString()} ج.م</strong></td></tr>
+        <tr><td>📋 ك. محمود عاطف</td><td>${cfg.mahmoud}%</td><td><strong>${Math.round(partnersPool * (cfg.mahmoud / 100)).toLocaleString()} ج.م</strong></td></tr>
+      `;
+
+      document.getElementById('expenses-table').innerHTML = state.expenses.length ? state.expenses.map(e => `
+        <tr>
+          <td>${e.date}</td>
+          <td>${escapeHTML(e.title)}</td>
+          <td>${e.branch}</td>
+          <td style="color:#fca5a5;">${Number(e.amount).toLocaleString()} ج.م</td>
+          <td>${escapeHTML(e.by)}</td>
+          <td><button class="btn-danger btn-sm" onclick="deleteExpense('${e.id}')">🗑️</button></td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">لا توجد مصروفات مسجلة هذا الشهر</td></tr>`;
+    }
+
+    function saveProfitSettings() {
+      const clubType = document.getElementById('club-share-type').value;
+      const clubVal = Number(document.getElementById('club-share-val').value || 0);
+      const hassan = Number(document.getElementById('partner-hassan').value || 0);
+      const siwa = Number(document.getElementById('partner-siwa').value || 0);
+      const mahmoud = Number(document.getElementById('partner-mahmoud').value || 0);
+      if (hassan + siwa + mahmoud !== 100) return showToast('⚠️ مجموع نسب الشركاء يجب أن يساوي 100%');
+      state.profitConfig = { clubType, clubVal, hassan, siwa, mahmoud };
+      saveState();
+      renderTreasury();
+      showToast('✅ تم حفظ إعدادات توزيع الأرباح');
+    }
+
+    function addExpense() {
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = Number(document.getElementById('exp-amount').value || 0);
+      const branch = document.getElementById('exp-branch').value;
+      if (!title || amount <= 0) return showToast('أدخل بيان المصروف والمبلغ');
+      state.expenses.unshift({
+        id: 'e' + Date.now(),
+        date: todayISO(),
+        title,
+        amount,
+        branch,
+        by: currentUser.name
+      });
+      document.getElementById('exp-title').value = '';
+      document.getElementById('exp-amount').value = '';
+      saveState();
+      renderAll();
+      showToast('💸 تم تسجيل المصروف');
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    /* PAYROLL */
+    function calcCoachNet(c) {
+      const totalUnits = Math.max(0, Number(c.units || 0) + Number(c.adj || 0));
+      return (totalUnits * Number(c.rate || 0)) + Number(c.bonus || 0) - Number(c.deduct || 0);
+    }
+
+    function renderPayroll() {
+      document.getElementById('payroll-table').innerHTML = state.coaches.map(c => {
+        const net = calcCoachNet(c);
+        return `
+          <tr>
+            <td><strong>${escapeHTML(c.name)}</strong></td>
+            <td>${c.units || 0} وحدة</td>
+            <td>${c.rate} ج.م</td>
+            <td>${c.adj >= 0 ? '+' + c.adj : c.adj}</td>
+            <td style="color:#6ee7b7;">+${c.bonus || 0}</td>
+            <td style="color:#fca5a5;">-${c.deduct || 0}</td>
+            <td><strong style="color:var(--gold-light);">${net.toLocaleString()} ج.م</strong></td>
+            <td>
+              <button class="btn-navy btn-sm" onclick="openCoachModal('${c.id}')">✏️ تعديل</button>
+              <button class="btn-danger btn-sm" onclick="deleteCoach('${c.id}')">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openCoachModal(id = null) {
+      document.getElementById('edit-coach-id').value = id || '';
+      if (id) {
+        const c = state.coaches.find(x => x.id === id);
+        document.getElementById('coach-name').value = c.name;
+        document.getElementById('coach-rate').value = c.rate;
+        document.getElementById('coach-adj').value = c.adj || 0;
+        document.getElementById('coach-bonus').value = c.bonus || 0;
+        document.getElementById('coach-deduct').value = c.deduct || 0;
+      } else {
+        document.getElementById('coach-name').value = '';
+        document.getElementById('coach-rate').value = 100;
+        document.getElementById('coach-adj').value = 0;
+        document.getElementById('coach-bonus').value = 0;
+        document.getElementById('coach-deduct').value = 0;
+      }
+      document.getElementById('coach-modal').classList.add('open');
+    }
+
+    function saveCoach() {
+      const id = document.getElementById('edit-coach-id').value;
+      const name = document.getElementById('coach-name').value.trim();
+      const rate = Number(document.getElementById('coach-rate').value || 0);
+      const adj = Number(document.getElementById('coach-adj').value || 0);
+      const bonus = Number(document.getElementById('coach-bonus').value || 0);
+      const deduct = Number(document.getElementById('coach-deduct').value || 0);
+      if (!name) return showToast('أدخل اسم الكابتن');
+
+      if (id) {
+        const c = state.coaches.find(x => x.id === id);
+        Object.assign(c, { name, rate, adj, bonus, deduct });
+      } else {
+        state.coaches.push({ id: 'c' + Date.now(), name, rate, units: 0, adj, bonus, deduct });
+      }
+      saveState();
+      closeModal('coach-modal');
+      renderAll();
+      showToast('✅ تم حفظ بيانات الكابتن');
+    }
+
+    function deleteCoach(id) {
+      if (!confirm('حذف الكابتن؟')) return;
+      state.coaches = state.coaches.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    /* SETTINGS & INDEPENDENT FINANCIAL MONTH CLOSING */
+    function renderSettings() {
+      renderCrests();
+      document.getElementById('archives-table').innerHTML = state.archives.length ? state.archives.map(a => `
+        <tr>
+          <td><strong>${escapeHTML(a.month)}</strong></td>
+          <td>${escapeHTML(a.closedAt)}</td>
+          <td>${a.revenue.toLocaleString()} ج.م</td>
+          <td>${a.expensesAndPayroll.toLocaleString()} ج.م</td>
+          <td style="color:#6ee7b7; font-weight:800;">${a.netProfit.toLocaleString()} ج.م</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">لا توجد شهور مقفولة في الأرشيف بعد</td></tr>`;
+
+      document.getElementById('users-table').innerHTML = state.users.map(u => {
+        const coach = state.coaches.find(c => c.id === u.coachId);
+        const roleName = u.role === 'manager' ? 'مدير عام' : (u.role === 'admin' ? 'إداري فرع' : 'كابتن');
+        return `
+          <tr>
+            <td><strong>${escapeHTML(u.name)}</strong></td>
+            <td>${roleName}</td>
+            <td>${u.branch === 'all' ? 'كل الفروع' : u.branch}</td>
+            <td>${coach ? escapeHTML(coach.name) : '-'}</td>
+            <td><span class="badge badge-yellow">••••</span></td>
+            <td>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button class="btn-navy btn-sm" onclick="openUserModal('${u.id}')">🔑 تعديل / باسورد</button>
+                ${u.id !== 'u1' ? `<button class="btn-danger btn-sm" onclick="deleteUser('${u.id}')">🗑️</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function closeFinancialMonth() {
+      const nextMonth = document.getElementById('next-month-name').value.trim();
+      if (!nextMonth) return showToast('اكتب اسم الشهر الجديد أولاً (مثلاً: يناير 2027)');
+      if (!confirm(`تأكيد تقفيل حسابات شهر (${state.currentMonth}) وبدء (${nextMonth})؟
+
+ملاحظة: سيتم تصفير الخزينة والرواتب فقط، ولن يتم مسح أي سباح أو تغيير حصصهم المتبقية.`)) return;
+
+      const totalRev = state.payments.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalExp = state.expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalPay = state.coaches.reduce((a, c) => a + calcCoachNet(c), 0);
+      const netProfit = totalRev - totalExp - totalPay;
+
+      state.archives.unshift({
+        month: state.currentMonth,
+        closedAt: todayISO(),
+        revenue: totalRev,
+        expensesAndPayroll: totalExp + totalPay,
+        netProfit,
+        payments: JSON.parse(JSON.stringify(state.payments)),
+        expenses: JSON.parse(JSON.stringify(state.expenses))
+      });
+
+      state.payments = [];
+      state.expenses = [];
+      state.coaches.forEach(c => {
+        c.units = 0;
+        c.adj = 0;
+        c.bonus = 0;
+        c.deduct = 0;
+      });
+
+      state.currentMonth = nextMonth;
+      document.getElementById('next-month-name').value = '';
+      document.getElementById('current-month-badge').textContent = `شهر ${state.currentMonth}`;
+
+      saveState();
+      renderAll();
+      showToast(`🔒 تم تقفيل الشهر المالي وترحيله للأرشيف مع الحفاظ على كافة السباحين وحصصهم!`);
+    }
+
+    function openUserModal(userId = null) {
+      const sel = document.getElementById('new-user-coach');
+      sel.innerHTML = `<option value="">غير مربوط</option>` + state.coaches.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      document.getElementById('edit-user-id').value = userId || '';
+
+      if (userId) {
+        const u = state.users.find(x => x.id === userId);
+        document.getElementById('user-modal-title').textContent = '🔑 تعديل المستخدم وتغيير الباسورد (PIN)';
+        document.getElementById('new-user-name').value = u.name;
+        document.getElementById('new-user-role').value = u.role;
+        document.getElementById('new-user-branch').value = u.branch || 'all';
+        document.getElementById('new-user-coach').value = u.coachId || '';
+        document.getElementById('new-user-pin').value = u.pin;
+      } else {
+        document.getElementById('user-modal-title').textContent = '🔐 إضافة مستخدم جديد (إداري / كابتن / مدير)';
+        document.getElementById('new-user-name').value = '';
+        document.getElementById('new-user-role').value = 'admin';
+        document.getElementById('new-user-branch').value = 'all';
+        document.getElementById('new-user-coach').value = '';
+        document.getElementById('new-user-pin').value = '';
+      }
+      document.getElementById('user-modal').classList.add('open');
+    }
+
+    function saveUser() {
+      const editId = document.getElementById('edit-user-id').value;
+      const name = document.getElementById('new-user-name').value.trim();
+      const role = document.getElementById('new-user-role').value;
+      const branch = document.getElementById('new-user-branch').value;
+      const coachId = document.getElementById('new-user-coach').value || null;
+      const pin = document.getElementById('new-user-pin').value.trim();
+      if (!name || pin.length < 4) return showToast('أدخل الاسم ورقم سري (PIN) من 4 أرقام على الأقل');
+
+      if (editId) {
+        const u = state.users.find(x => x.id === editId);
+        if (u) {
+          Object.assign(u, { name, role, branch, coachId, pin });
+          if (currentUser && currentUser.id === editId) {
+            currentUser = u;
+            applyPermissions();
+          }
+        }
+        showToast('✅ تم تحديث بيانات المستخدم والباسورد بنجاح');
+      } else {
+        state.users.push({ id: 'u' + Date.now(), name, role, branch, coachId, pin });
+        showToast('✅ تم إضافة المستخدم الجديد بنجاح');
+      }
+
+      saveState();
+      closeModal('user-modal');
+      renderSettings();
+      renderLoginUsers();
+    }
+
+    function deleteUser(id) {
+      if (currentUser && currentUser.id === id) return showToast('❌ لا يمكن حذف المستخدم الحالي');
+      state.users = state.users.filter(u => u.id !== id);
+      saveState();
+      renderSettings();
+      renderLoginUsers();
+    }
+
+    function uploadCustomLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) return showToast('❌ اختر ملف صورة صالح');
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 320;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0d1f35';
+          ctx.fillRect(0, 0, size, size);
+          const scale = Math.max(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          state.customLogo = canvas.toDataURL('image/jpeg', 0.85);
+          saveState();
+          renderCrests();
+          showToast('✅ تم تحديث شعار الأكاديمية وضغطه');
+        };
+        img.onerror = () => showToast('❌ تعذّر قراءة الصورة');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDefaultLogo() {
+      state.customLogo = null;
+      saveState();
+      renderCrests();
+      showToast('تم استعادة الشعار الافتراضي');
+    }
+
+    function exportCSV() {
+      const headers = ['الاسم', 'الهاتف', 'الفرع', 'المستوى', 'الحصص المتبقية', 'إجمالي الحصص', 'المدفوع', 'المتبقي'];
+      const rows = state.swimmers.map(s => [
+        s.name, s.phone, s.branch, s.level, s.remainingSessions, s.totalSessions, s.paid, Math.max(0, s.fee - s.paid)
+      ]);
+      const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `HSAQ_Swimmers_${todayISO()}.csv`;
+      a.click();
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `HSAQ_Backup_${todayISO()}.json`;
+      a.click();
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(e.target.result));
+          saveState();
+          renderAll();
+          renderCrests();
+          showToast('✅ تم استرجاع النسخة الاحتياطية بنجاح');
+        } catch (err) {
+          showToast('❌ ملف النسخة الاحتياطية غير صالح');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Init
+    initTheme();
+    renderCrests();
+    renderLoginUsers();
+    initFirebaseFromStorage();
+  </script>
+</body>
+</html>
